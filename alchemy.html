@@ -159,20 +159,20 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 function clearHint(){document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'))}
 
 $('orbs').addEventListener('click',e=>{const b=e.target.closest('.orb');if(!b||busy)return;const id=+b.dataset.id;clearHint();
- if(selA===null||op===null||selA===id){selA=selA===id?null:id;op=null;snd(500,.08);draw();
+ if(selA===null||op===null||selA===id){selA=selA===id?null:id;op=null;window.BV?.tap?.(0);draw();
   $('msg').textContent=selA===null?'구슬을 골라요':'이제 기호를 눌러요';return}
  merge(selA,id,op)});
 $('ops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;clearHint();
- if(selA===null){toast('먼저 구슬을 골라요');return}op=op===b.dataset.op?null:b.dataset.op;snd(700,.06,'triangle',.1);draw();
+ if(selA===null){toast('먼저 구슬을 골라요');return}op=op===b.dataset.op?null:b.dataset.op;window.BV?.tap?.(2);draw();
  $('msg').textContent=op?'합칠 다른 구슬을 눌러요':'이제 기호를 눌러요'});
 function merge(a,b,o){
  const A=orbs.find(x=>x.id===a),B=orbs.find(x=>x.id===b),r=apply(A.v,B.v,o);
- if(r==null){snd(160,.25,'sawtooth',.08);toast(o==='-'?'큰 수에서 작은 수를 빼야 해요':'나눠떨어지지 않아요');return}
+ if(r==null){window.BV?.bad?.();toast(o==='-'?'큰 수에서 작은 수를 빼야 해요':'나눠떨어지지 않아요');return}
  hist.push(orbs.map(x=>({...x})));busy=true;
  const ea=document.querySelector(`.orb[data-id="${a}"]`),eb=document.querySelector(`.orb[data-id="${b}"]`),ra=ea.getBoundingClientRect(),rb=eb.getBoundingClientRect();
  ea.style.transform=`translate(${rb.left-ra.left}px,${rb.top-ra.top}px) scale(.6)`;ea.style.opacity='.2';setTimeout(()=>puff(rb.left+rb.width/2,rb.top+rb.height/2),200);
  setTimeout(()=>{const n={id:uid++,v:r};const ib=orbs.indexOf(B);orbs[ib]=n;orbs=orbs.filter(x=>x!==A);selA=null;op=null;busy=false;
-  snd(300+Math.min(r,300)*3,.3);draw(n.id);$('msg').textContent=`${A.v} ${o==='-'?'−':o} ${B.v} = ${r}`;
+  window.BV?.step?.();draw(n.id);$('msg').textContent=`${A.v} ${o==='-'?'−':o} ${B.v} = ${r}`;
   if(orbs.some(x=>x.v===G.t))setTimeout(win,500)},260)}
 
 const PN=['사랑의 물약','별빛 물약','달밤 물약','버섯 물약','물방울 물약','사과 물약','보석 물약','구름 물약','불꽃 물약','새싹 물약','해마 물약','왕관 물약'];
@@ -183,7 +183,7 @@ function showDex(){const un=store.get('alc_level',1);$('sheet').innerHTML=`<h2>�
 let TA=null;
 function taStart(){$('lvls').classList.remove('on');TA={end:performance.now()+60000,n:0,seed:Date.now()%100000};taNext();$('tbar').classList.add('on');$('tah').classList.add('on');taTick()}
 function taNext(){const r=rng(TA.seed+TA.n*31);level=Math.min(40,3+TA.n*3)+(r()*3|0);G=gen(level,TA.seed*7+TA.n*1013+5000);orbs=G.nums.map(v=>({id:uid++,v}));hist=[];selA=null;op=null;busy=false;$('tg').textContent=G.t;$('lv').textContent=`60초 도전 · ${TA.n}개`;$('msg').textContent='빨리 빨리! 목표 숫자를 만들면 다음 문제';draw()}
-function taTick(){if(!TA)return;const left=TA.end-performance.now();$('tbi').style.width=Math.max(0,left/600)+'%';$('tah').textContent=Math.ceil(Math.max(0,left)/1000)+'초 · '+TA.n+'개';
+function taTick(){if(!TA)return;const left=TA.end-performance.now();$('tbi').style.width=Math.max(0,left/600)+'%';$('tah').textContent=Math.ceil(Math.max(0,left)/1000)+'초 · '+TA.n+'개';window.BV?.hurry?.(left<12000&&left>0);
  if(left<=0){const n=TA.n,best=Math.max(store.get('alc_ta',0),n);store.set('alc_ta',best);TA=null;$('tbar').classList.remove('on');$('tah').classList.remove('on');
   try{parent.postMessage({type:'brain',g:'alchemy',coins:n*5,stamp:n>0,perf:Math.min(100,n*10)},'*')}catch(e){};if(n)window.BV&&BV.celebrate&&BV.celebrate();
   $('sheet').innerHTML=`<h2>시간 끝!</h2><p style="font:400 46px Jua;color:#7dffd9;margin:10px 0">${n}개</p><p>최고 기록 ${best}개 · 코인 +${n*5}</p><button id="ag">한 번 더</button><button class="alt" id="lst">단계 목록</button>`;$('modal').classList.add('on');
@@ -191,11 +191,10 @@ function taTick(){if(!TA)return;const left=TA.end-performance.now();$('tbi').sty
  requestAnimationFrame(taTick)}
 function starSvg(on){return`<img src="img/ui_star${on?'':'_empty'}.webp" alt="" style="width:56px;height:54px;object-fit:contain">`}
 function win(){
- sparkle();if(TA){TA.n++;snd(1047,.15,'triangle',.12);toast('성공! +1');taNext();return}
+ sparkle();if(TA){TA.n++;window.BV?.jingle?.('coin');toast('성공! +1');taNext();return}
  let s=orbs.length===1?3:2;if(hinted)s=Math.max(1,s-1);
  try{parent.postMessage({type:'brain',g:'alchemy',coins:10*s,stamp:true,perf:Math.min(100,s*25+Math.min(25,level>>1))},'*')}catch(e){};window.BV&&BV.celebrate&&BV.celebrate();stars[level]=Math.max(stars[level]||0,s);store.set('alc_stars',stars);store.set('alc_level',Math.max(store.get('alc_level',1),level+1));
- [523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.25,'triangle',.12),i*110));
- $('sheet').innerHTML=`<h2>연금 성공!</h2><div class="stars">${[0,1,2].map(i=>starSvg(i<s)).join('')}</div>${potOf(level)>=0&&(store.get('alc_pot',0)<level)?(store.set('alc_pot',level),`<div class="newp"><img src="img/potion${potOf(level)}.webp" alt="">새 물약! ${PN[potOf(level)]}</div>`):''}<p>${s===3?'모든 구슬을 완벽하게 썼어요':orbs.length>1?'남은 구슬까지 다 쓰면 별 3개예요':'힌트 없이 풀면 별 3개예요'}</p><button id="next">다음 단계</button><button class="alt" id="again">이 단계 다시</button><button class="alt" id="lst">단계 목록</button>`;
+  $('sheet').innerHTML=`<h2>연금 성공!</h2><div class="stars">${[0,1,2].map(i=>starSvg(i<s)).join('')}</div>${potOf(level)>=0&&(store.get('alc_pot',0)<level)?(store.set('alc_pot',level),`<div class="newp"><img src="img/potion${potOf(level)}.webp" alt="">새 물약! ${PN[potOf(level)]}</div>`):''}<p>${s===3?'모든 구슬을 완벽하게 썼어요':orbs.length>1?'남은 구슬까지 다 쓰면 별 3개예요':'힌트 없이 풀면 별 3개예요'}</p><button id="next">다음 단계</button><button class="alt" id="again">이 단계 다시</button><button class="alt" id="lst">단계 목록</button>`;
  $('modal').classList.add('on');
  $('next').onclick=()=>{$('modal').classList.remove('on');level++;start()};
  $('again').onclick=()=>{$('modal').classList.remove('on');start()};$('lst').onclick=()=>{$('modal').classList.remove('on');showLevels()}}

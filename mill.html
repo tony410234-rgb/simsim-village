@@ -166,7 +166,7 @@ function paint(){const c=cur(),{wet,leak}=flow(G,c),N=G.n*G.n;
  document.querySelectorAll('.t').forEach(g=>{const i=+g.dataset.i;g.classList.toggle('wet',wet.has(i));g.classList.toggle('lock',lock.has(i));
   if(!G.kind[i])g.querySelector('.rot').style.transform=`rotate(${(R0[i]+turns[i])*90}deg)`});
  $('moves').textContent='돌린 횟수 '+moves;$('goal').textContent=`물 댄 칸 ${wet.size}/${G.goal}`;
- if(wet.size>lastWet)snd(420+wet.size*12,.18,'sine',.08,700+wet.size*12);lastWet=wet.size;
+ if(wet.size>lastWet&&lastWet>0)window.BV?.step?.();lastWet=wet.size;
  if(!won&&wet.size===G.goal&&!leak){won=true;setTimeout(win,350)}
  else if(!won)$('msg').textContent=wet.size===G.goal&&leak?'물이 새는 곳이 있어요!':'샘물을 모든 칸까지 보내요'}
 
@@ -183,8 +183,7 @@ function win(){
  stars[level]=Math.max(stars[level]||0,s);store.set('mill_stars',stars);store.set('mill_level',Math.max(store.get('mill_level',1),level+1));
  $('sky').classList.add('fast');$('board').classList.add('won');$('msg').textContent='모든 논에 물이 찼어요! 벼가 쑥쑥 자라요';
  document.querySelectorAll('.t.wet image.wet[href*="paddy"]').forEach((im,k)=>setTimeout(()=>{im.setAttribute('href','img/m_paddy_gold.webp');im.classList.add('grow')},250+k*120));
- [523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.25,'triangle',.12),i*110));
- window.BV&&BV.celebrate&&BV.celebrate();
+  window.BV&&BV.celebrate&&BV.celebrate();
  setTimeout(()=>{$('sheet').innerHTML=`<div class="harv"><img src="img/sc_harvest.webp" alt="풍년 잔치 장면"></div><h2>풍년이에요!</h2><div class="stars">${[0,1,2].map(i=>starSvg(i<s)).join('')}</div><p>${moves}번 돌렸어요${s<3?` · ${mm+1}번 이내면 별 3개`:''}${hinted?' · 힌트 사용':''}</p><button id="next">다음 단계</button><button class="alt" id="again">이 단계 다시</button><button class="alt" id="lst">단계 목록</button>`;
   $('modal').classList.add('on');
   $('next').onclick=()=>{$('modal').classList.remove('on');level++;start()};$('again').onclick=()=>{$('modal').classList.remove('on');start()};$('lst').onclick=()=>{$('modal').classList.remove('on');showLevels()}},1500)}

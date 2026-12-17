@@ -439,15 +439,15 @@ function draw(){$('area').innerHTML=T.render(P);const b=$('go');
  if(done){b.disabled=false;b.textContent=mode==='daily'?'오늘 사건 해결 완료! 사건 목록 보기':'다음 사건'}else{b.disabled=!T.ready(P);b.textContent=T.label(P)}}
 function streak(){rankUI();const s=store.get('liar_streak',{n:0,last:''});$('streak').textContent='연속 '+((s.last===today()||s.last===today(-1))?s.n:0)+'일'}
 
-$('area').addEventListener('click',e=>{if(done)return;if(T.click(P,e)){snd(560,.06);draw()}});
+$('area').addEventListener('click',e=>{if(done)return;if(T.click(P,e)){window.BV?.tap?.(P.sel>=0?P.sel:0);draw()}});
 $('go').addEventListener('click',()=>{
  if(done){if(mode==='daily')showList();else{caseN++;load();scrollTo(0,0)}return}
  if(!T.ready(P))return;const r=T.check(P);
- if(r===true){done=true;face(kOf(P,P.c??P.culp),'cry');const rk0=rank().i;[523,659,784].forEach((f,i)=>setTimeout(()=>snd(f,.2),i*120));
+ if(r===true){done=true;face(kOf(P,P.c??P.culp),'cry');const rk0=rank().i;window.BV?.step?.();
   if(mode==='daily'){const d=today(),s=store.get('liar_streak',{n:0,last:''});store.set('liar_daily',{date:d,miss});if(s.last!==d)store.set('liar_streak',{n:s.last===today(-1)?s.n+1:1,last:d});streak()}
   else{const sv=store.get('liar_solved',{});sv[caseN]=Math.max(sv[caseN]||0,stars());store.set('liar_solved',sv);store.set('liar_prac',Math.max(store.get('liar_prac',1),caseN+1))}
   win(rk0)}
- else{miss++;snd(180,.3,'sawtooth',.08);toast(r);face(kOf(P,P.sel),'sur');draw();const a=$('area');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+ else{miss++;window.BV?.bad?.();toast(r);face(kOf(P,P.sel),'sur');draw();const a=$('area');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
 });
 const kOf=(P,i)=>i==null||i<0?null:P.ids?P.ids[i]:P.L?P.L[i].k:null;
 function face(k,kind){if(k==null)return;const e=document.createElement('div');e.className='face '+kind;e.innerHTML=`<img src="img/${kind==='cry'?'fc':'fs'}_${CH[k]}.webp" alt=""><span>${kind==='cry'?'흑흑… 제가 그랬어요':'에엣? 저 아니에요!'}</span>`;document.body.appendChild(e);setTimeout(()=>e.remove(),kind==='cry'?2600:1500)}
@@ -456,7 +456,7 @@ function rank(){const t=Object.values(store.get('liar_solved',{})).reduce((a,b)=
 function rankUI(){const k=rank(),b=$('rank');if(!b)return;b.innerHTML=`<img src="img/badge${k.i}.webp" alt="">${k.name}`;b.title=k.next?`다음 등급(${k.next[1]})까지 별 ${k.next[0]-k.t}개`:'최고 등급!'}
 const stars=()=>hinted?1:miss===0?3:miss===1?2:1;
 function win(rk0){
- window.BV&&BV.celebrate&&BV.celebrate();
+ window.BV&&BV.celebrate&&BV.celebrate(rank().i>rk0?'rank':(mode!=='daily'&&caseN%10===0)?'big':'win');
  try{parent.postMessage({type:'brain',g:'liar',coins:mode==='daily'?50:20,stamp:true,perf:Math.min(100,stars()*25+(mode==='daily'?16:{'쉬움':0,'보통':8,'어려움':16,'명탐정':25}[lvName(caseN)]))},'*')}catch(e){};
  const s=stars(),share=`경찰서 사건 수첩 ${mode==='daily'?today()+' 오늘의 사건':'사건 '+caseN+'번'}(${T.name}) 해결! ${'★'.repeat(s)}${'☆'.repeat(3-s)}`;
  $('sheet').innerHTML=`<h2>사건 해결!</h2><div class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>${T.result(P)}<p>실수 ${miss}번${hinted?' · 힌트 사용':''}</p>${mode!=='daily'?'<button id="nx">다음 사건</button>':''}<button class="alt" id="copy">결과 복사해서 자랑하기</button><button class="alt" id="close">닫기</button>`;

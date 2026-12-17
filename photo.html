@@ -153,14 +153,14 @@ function startLevel(){
 $('pic').addEventListener('click',e=>{
  if(phase!=='find')return;const c=e.target.closest('.cell');if(!c)return;const i=+c.dataset.i;
  const ci=changes.findIndex(ch=>ch.cells.includes(i));
- if(ci>=0){if(found.has(ci))return;found.add(ci);snd(660+found.size*120,.2);
+ if(ci>=0){if(found.has(ci))return;found.add(ci);window.BV?.step?.();
   const ch=changes[ci],what={size:'크기가 바뀌었어요',flip:'방향이 뒤집혔어요',count:'개수가 바뀌었어요',color:'색이 바뀌었어요',remove:'사라졌어요',add:'새로 생겼어요',swap:'다른 물건으로 바뀌었어요',move:'자리를 옮겼어요'}[ch.t];
   $('msg').textContent='맞아요! '+what;paint(mod,marks());
-  if(found.size===changes.length){phase='clear';window.BV&&BV.celebrate&&BV.celebrate();try{parent.postMessage({type:'brain',g:'photo',coins:5+lvl,stamp:true,perf:Math.min(100,25+lvl*6)},'*')}catch(e){};snd(880,.3);setTimeout(()=>snd(1175,.4),150);
+  if(found.size===changes.length){phase='clear';window.BV&&BV.celebrate&&BV.celebrate(lvl%5===0?'big':'win');try{parent.postMessage({type:'brain',g:'photo',coins:5+lvl,stamp:true,perf:Math.min(100,25+lvl*6)},'*')}catch(e){};setTimeout(()=>snd(1175,.4),150);
    const al=store.get('photo_album',[]);al.unshift({l:lvl,th:TH.indexOf(TT),a:mod});store.set('photo_album',al.slice(0,24));
    best=Math.max(best,lvl);store.set('photo_best',best);lvl++;hud();if(thOf(lvl)!==thOf(lvl-1))setTimeout(()=>{$('cap').textContent=`다음은 ${TH[thOf(lvl)].n} 사진!`},900);
    $('cap').textContent='완벽한 기억력!';$('msg').textContent='다 찾았어요! 다음 사진으로 가요';$('go').textContent='다음 사진';$('go').disabled=false;$('peek').disabled=true}}
- else{hearts--;snd(150,.3,'sawtooth',.08);hud();const m=marks();m[i]='bad';paint(mod,m);
+ else{hearts--;window.BV?.bad?.();hud();const m=marks();m[i]='bad';paint(mod,m);
   const p=$('polar');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');
   setTimeout(()=>{if(phase==='find')paint(mod,marks())},600);
   if(hearts<=0){phase='over';const mm=marks();changes.forEach((c,ci)=>{if(!found.has(ci))c.cells.forEach(x=>mm[x]='miss')});setTimeout(()=>paint(mod,mm),620);

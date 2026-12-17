@@ -7,13 +7,13 @@
 <link rel="icon" href="img/icon_192.png"><link rel="apple-touch-icon" href="img/icon_192.png">
 <meta name="claude:search" content="심심풀이 마을은 심심할 때 마을 지도의 건물을 눌러 다섯 가지 두뇌 게임을 골라 하는 모바일 미니게임 모음 시제품입니다. 경찰서의 다섯 가지 추리, 연금술 공방의 숫자 계산, 사진관의 기억력 게임, 물레방아간의 물길 잇기, 떡방앗간의 리듬 게임이 들어 있습니다. 게임마다 코인과 출석 도장을 모으고, 코인으로 마을을 꾸밉니다. 추리·계산·기억·공간·리듬 능력치를 레이더 차트로 보여 줍니다. 그림책 같은 마을 지도 화면의 두뇌 게임 모음 앱입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE 화창하고 아기자기한 동화 마을 / IDEA 손으로 그린 마을 안내 지도 / PICTURE 네 건물이 있는 마을 지도
    COLOUR 풀밭 초록 + 하늘색 + 금빛 코인 / TYPE Jua 제목 + Gowun Dodum 본문 / LAYOUT 한 열 모바일 */
-:root{color-scheme:light;--sky:#a9dcff;--grass:#8fcf7a;--ink:#24341f;--gold:#f4b62a;--mute:#5c6d55;--paper:#fffdf6}
+:root{color-scheme:light;--bg:#f5f5f2;--card:#fff;--line:#e4e4df;--ink:#141414;--mute:#6f6f68;--acc:#ff5a2c;--sky:#f5f5f2;--grass:#f5f5f2;--gold:#ff5a2c;--paper:#fff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--grass);color:var(--ink);font:16px/1.5 "Gowun Dodum",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{margin:0;background:var(--grass);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 button{font:inherit;cursor:pointer;border:0;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -40,10 +40,20 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 @keyframes stamp{from{transform:scale(1.8) rotate(-12deg);opacity:0}}
 </style>
 <header class="top">
- <div class="row"><h1>심심풀이 마을</h1><span class="hr"><button class="snd" id="snd" aria-label="배경음악 끄기·켜기"><img class="on" src="img/ui_sound.webp" alt=""><img class="off" src="img/ui_mute.webp" alt=""></button><span class="coin"><img src="img/ui_coin.webp" alt="" width="26" height="26"><b id="coins">0</b></span></span></div>
- <div class="hero"><img src="img/hero.webp" alt="연못가에 모인 주민 여섯과 마을 건물 다섯 채" width="1024" height="500"></div>
- <section class="daily"><div class="h">오늘의 심심풀이 <span id="streak">연속 0일</span></div><div class="stamps" id="stamps"></div></section>
+ <div class="row"><h1>심심풀이 마을</h1><span class="hr"><button class="snd" id="snd" aria-label="배경음악 끄기·켜기"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg></button><span class="coin"><img src="img/ui_coin.webp" alt="" width="26" height="26"><b id="coins">0</b></span></span></div>
 </header>
+<main class="tabs">
+<section class="pane" data-pane="home">
+ <div class="brain" id="brain">
+  <div class="bh"><span>오늘의 두뇌 나이</span><span id="streak">연속 0일</span></div>
+  <div class="ba"><b id="bage">-</b><span id="bsub">게임 하나만 해도 측정돼요</span></div>
+  <div class="bars" id="bars"></div>
+  <div class="bf" id="bfoot">오늘 0 / 5 완료</div>
+ </div>
+ <div class="games" id="games"></div>
+ <section class="daily" hidden><div class="stamps" id="stamps"></div></section>
+<section class="att"><h2>7일 출석 선물 <small id="attn"></small></h2><div class="cal" id="cal"></div></section>
+</section>
 
 <style>
 .stat{max-width:520px;margin:12px auto 0;padding:0 12px}
@@ -59,12 +69,12 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .cond button{margin-top:8px;min-height:44px;width:100%;border-radius:14px;background:#1f4f8a;color:#fff;font-family:Jua;font-size:15px}
 .sc p{grid-column:1/-1;margin:0;font-size:12px;color:var(--mute);text-align:center}
 </style>
-<section class="stat"><div class="sc">
+<section class="pane" data-pane="rec"><h2 class="ph">기록</h2><section class="stat"><div class="sc">
  <h2>두뇌 능력치 <span>최근 7일 평균</span></h2>
  <div class="radar" id="radar"></div>
  <div class="cond"><small>오늘의 두뇌 컨디션</small><b id="cond">-</b><em id="cmeta">게임을 하면 측정돼요</em><button id="share">결과 복사하기</button></div>
  <p>재미로 보는 점수예요. 다섯 게임을 다 하면 컨디션이 정확해져요.</p>
-</div></section>
+</div></section><div class="recs" id="recs"></div></section>
 
 <style>
 .map{max-width:520px;margin:0 auto;padding:6px 8px 0}
@@ -90,6 +100,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .smoke{animation:sm 3s infinite}@keyframes sm{from{transform:translateY(0);opacity:.8}to{transform:translateY(-18px);opacity:0}}
 .hint{text-align:center;font-family:Jua;color:#2f5a25;margin:4px 0 0;font-size:15px}
 </style>
+<section class="pane" data-pane="shop"><h2 class="ph">내 마을</h2><p class="pd">코인으로 꾸민 장식과 출석 선물이 여기 세워져요.</p>
 <div class="map" id="map">
 <svg viewBox="0 0 400 600" role="img" aria-label="심심풀이 마을 지도" id="mapsvg">
  <defs><radialGradient id="glw"><stop offset="0" stop-color="rgba(255,214,120,.9)"/><stop offset="1" stop-color="rgba(255,214,120,0)"/></radialGradient><linearGradient id="pd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3f0"/><stop offset="1" stop-color="#4fa9d6"/></linearGradient></defs>
@@ -180,6 +191,14 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .attm .in{background:var(--paper);border-radius:24px;max-width:340px;width:100%;padding:20px;text-align:center;animation:pin .35s}
 .attm h3{margin:0;font:400 26px Jua;color:#c9631b}.attm img{width:130px;margin:8px auto;display:block;animation:ddpop .7s cubic-bezier(.3,1.6,.5,1)}.attm p{margin:4px 0 12px}
 .attm button{width:100%;min-height:50px;border-radius:14px;font:400 18px Jua;background:linear-gradient(#ffd27a,#e8a13a);color:#3a1416}
+.jb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jb button{display:flex;align-items:center;gap:8px;text-align:left;background:var(--paper);border-radius:14px;padding:8px 10px;min-height:52px;box-shadow:0 3px 0 rgba(0,0,0,.08);font:400 14px Jua,sans-serif;color:var(--ink)}
+.jb button small{display:block;font:12px "Gowun Dodum";color:var(--mute)}
+.jb button.on{background:#fff3c4;outline:3px solid #f0a93a}
+.jb .eq{width:22px;height:20px;display:flex;align-items:flex-end;gap:2px;flex:none}.jb .eq i{flex:1;background:#c9a36a;height:30%;border-radius:2px}
+.jb .on .eq i{background:#e8743a;animation:eqb .6s ease-in-out infinite alternate}.jb .on .eq i:nth-child(2){animation-delay:-.2s}.jb .on .eq i:nth-child(3){animation-delay:-.4s}
+@keyframes eqb{from{height:20%}to{height:100%}}
+.jb .lk{opacity:.75}.jb .lk .eq i{background:#bbb}
 .shop{max-width:520px;margin:14px auto 0;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
 .shop h2{font:400 21px/1.1 Jua,sans-serif;margin:0 0 8px;color:#1f3d18}
 .items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -190,10 +209,26 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .it.own{background:#e6f6dd}.it:disabled{opacity:.55}
 .note{font-size:12px;color:#2f5a25;text-align:center;margin-top:12px;opacity:.8}
 </style>
-<section class="att"><h2>7일 출석 선물 <small id="attn"></small></h2><div class="cal" id="cal"></div></section>
 <div class="attm" id="attm"><div class="in" id="attw"></div></div>
 <section class="shop"><h2>마을 꾸미기</h2><div class="items" id="items"></div>
-<p class="note">시제품: 광고 버튼은 광고 없이 바로 작동해요. 기록은 이 기기에만 저장돼요. <span id="ver"></span></p></section>
+<h2 style="margin-top:18px">마을 주크박스 <small id="jnow"></small></h2><div class="jb" id="jb"></div>
+</section></section>
+<section class="pane" data-pane="set"><h2 class="ph">설정</h2>
+ <div class="setl">
+  <label class="sw"><span><b>배경음악</b><small>건물마다 다른 노래</small></span><input type="checkbox" id="optBgm"><i></i></label>
+  <label class="sw"><span><b>효과음</b><small>맞히면 노래에 맞춰 울리는 소리</small></span><input type="checkbox" id="optSfx"><i></i></label>
+  <label class="sw"><span><b>진동</b><small>누를 때 짧게</small></span><input type="checkbox" id="optVib"><i></i></label>
+  <button class="row2" id="optTut"><span><b>게임 안내 다시 보기</b><small>처음 들어갈 때 나오는 설명 카드</small></span><span aria-hidden="true">›</span></button>
+ </div>
+ <p class="note">시제품: 광고 버튼은 광고 없이 바로 작동해요. 기록은 이 기기에만 저장돼요. <span id="ver"></span></p>
+</section>
+</main>
+<nav class="tabbar" id="tabbar" aria-label="화면">
+ <button data-tab="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>마을</button>
+ <button data-tab="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>기록</button>
+ <button data-tab="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1 11H5zM8 9a4 4 0 0 1 8 0"/></svg>상점</button>
+ <button data-tab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>설정</button>
+</nav>
 
 <style>
 .play{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:10}
@@ -207,8 +242,67 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .toast.on{transform:translate(-50%,0)}
 .toast svg{width:30px;height:30px;flex:none}.toast div{display:grid;line-height:1.3}.toast small{font:13px "Gowun Dodum";color:var(--mute)}
 </style>
-<div class="play" id="play"><div class="pbar"><button id="back"><img src="img/ui_home.webp" alt="" style="width:30px;height:30px;vertical-align:middle;margin-right:4px">마을로</button><b id="pname"></b><button class="snd" id="snd2" aria-label="배경음악 끄기·켜기"><img class="on" src="img/ui_sound.webp" alt=""><img class="off" src="img/ui_mute.webp" alt=""></button><span class="coin"><img src="img/ui_coin.webp" alt="" width="26" height="26"><span id="pcoins">0</span></span></div><iframe id="frame" title="게임" allow="autoplay"></iframe></div>
+<div class="play" id="play"><div class="pbar"><button id="back"><img src="img/ui_home.webp" alt="" style="width:30px;height:30px;vertical-align:middle;margin-right:4px">마을로</button><b id="pname"></b><button class="snd" id="snd2" aria-label="배경음악 끄기·켜기"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg></button><span class="coin"><img src="img/ui_coin.webp" alt="" width="26" height="26"><span id="pcoins">0</span></span></div><iframe id="frame" title="게임" allow="autoplay"></iframe></div>
 <div class="toast" id="toast"></div>
+<style>
+/* ===== 미니멀 모던 테마: 미색 바탕 · 먹색 글자 · 주황 포인트 하나 ===== */
+body{background:var(--bg);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.top{background:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 18px 6px;position:sticky;top:0;z-index:5}
+.top h1{font:900 22px/1.2 "Noto Sans KR",sans-serif;letter-spacing:-.04em;color:var(--ink);text-shadow:none}
+.coin{background:var(--card);border:1px solid var(--line);box-shadow:none;font:700 14px "Noto Sans KR",sans-serif;padding:6px 12px;gap:6px}
+.coin img{display:none}.coin::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.snd{width:38px;height:38px;border:1px solid var(--line);background:var(--card)}.snd svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pbar .snd{border-color:rgba(255,255,255,.25);background:none}.pbar .snd svg{stroke:#fff}
+.tabs{max-width:520px;margin:0 auto;padding:0 18px}
+.pane{display:none;padding-top:8px}.pane.on{display:block;animation:pf .25s ease-out}@keyframes pf{from{opacity:0;transform:translateY(6px)}}
+.ph{font:900 22px/1.2 "Noto Sans KR";letter-spacing:-.03em;margin:8px 0 4px}.pd{margin:0 0 10px;color:var(--mute);font-size:13px}
+.brain{background:var(--ink);color:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.bh{display:flex;justify-content:space-between;font-size:13px;color:#a8a8a2}
+.ba{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.ba b{font:900 58px/1 "Noto Sans KR";letter-spacing:-.05em}.ba span{font-size:14px;color:#d8d8d2}
+.bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.bars i{height:6px;border-radius:3px;background:#3a3a38}.bars i.on{background:var(--acc)}
+.bf{font-size:12px;color:#a8a8a2}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:4px;text-align:left;min-height:44px;transition:transform .12s}
+.gc:active{transform:scale(.97)}
+.gc img{width:100%;height:92px;object-fit:contain;margin-bottom:4px}
+.gc b{font-size:15px;font-weight:700}.gc small{font-size:12px;color:var(--mute)}
+.gc em{font-style:normal;font-size:12px;font-weight:700;color:var(--acc)}.gc em.ok{color:#2f8f4e}
+.gc.todo{border:2px solid var(--acc);padding:11px}
+.gc.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}.gc.wide img{width:76px;height:60px;margin:0}
+.att{max-width:none;margin:16px 0 0;padding:0}.att h2{font:700 16px "Noto Sans KR";color:var(--ink)}.att h2 small{font:12px "Noto Sans KR";color:var(--mute)}
+.cal div{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:12px;font:500 11px "Noto Sans KR";color:var(--mute)}
+.cal b{font-weight:700;color:var(--ink);font-size:11px}.cal .got{background:#fff1ec;border-color:#ffc4b0}.cal .today{outline:2px solid var(--acc)}
+.cal .got::after{background:none;inset:auto 6px 6px auto;width:8px;height:8px;border-radius:50%;background-color:var(--acc);opacity:1}
+.stat{max-width:none;margin:8px 0 0;padding:0}
+.sc{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:20px;padding:16px}
+.sc h2{font:700 16px "Noto Sans KR"}.sc h2 span{font:12px "Noto Sans KR"}
+.rl{font:700 13px "Noto Sans KR";fill:var(--ink)}.rv{font:500 12px "Noto Sans KR";fill:var(--mute)}
+.cond b{font:900 48px/1 "Noto Sans KR";color:var(--ink);letter-spacing:-.04em}.cond small,.cond em{font-size:12px}
+.cond button{background:var(--ink);font:700 14px "Noto Sans KR";border-radius:12px}
+.recs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.recs div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.recs small{display:block;font-size:12px;color:var(--mute)}.recs b{font:900 22px "Noto Sans KR";letter-spacing:-.03em}
+.map{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;padding:0;max-width:none}
+.lbl{font:700 14px "Noto Sans KR";fill:var(--ink)}.lbs{font:500 10px "Noto Sans KR";fill:var(--mute)}.hint{display:none}
+.shop{max-width:none;padding:0;margin:16px 0 0}.shop h2{font:700 16px "Noto Sans KR";color:var(--ink)}
+.it{background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:16px}.it b{font:700 13px "Noto Sans KR"}.it span{font-size:12px}.it.own{background:#f0f7f1}
+.jb button{background:var(--card);border:1px solid var(--line);box-shadow:none;font:700 13px "Noto Sans KR";border-radius:14px}
+.jb button small{font:12px "Noto Sans KR"}.jb button.on{background:#fff1ec;outline:2px solid var(--acc)}.jb .on .eq i{background:var(--acc)}.jb .eq i{background:#c8c8c0}
+.setl{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:8px}
+.sw,.row2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);min-height:56px;width:100%;background:none;text-align:left;cursor:pointer}
+.row2{border-bottom:0}.sw b,.row2 b{display:block;font-weight:700;font-size:15px}.sw small,.row2 small{color:var(--mute);font-size:12px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{flex:none;width:46px;height:28px;border-radius:99px;background:#d6d6cf;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+i{background:var(--acc)}.sw input:checked+i::after{transform:translateX(18px)}.sw input:focus-visible+i{outline:2px solid var(--ink);outline-offset:2px}
+.note{color:var(--mute)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(245,245,242,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:500 11px "Noto Sans KR";color:#9a9a92;min-height:48px;justify-content:center}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar .on{color:var(--ink);font-weight:700}
+.pbar{background:var(--ink)}.pbar button,.pbar b{font-family:"Noto Sans KR";font-weight:700}.pbar button img{display:none}
+.toast{background:var(--ink);color:#fff;font:700 14px "Noto Sans KR";border-radius:14px}.toast small{color:#bdbdb6;font-family:"Noto Sans KR"}.toast img{width:22px;height:22px}
+.attm .in{background:var(--card);border-radius:22px}.attm h3{font:900 24px "Noto Sans KR";color:var(--ink)}.attm button{background:var(--ink);color:#fff;font:700 16px "Noto Sans KR"}
+</style>
+
 
 <script>
 {
@@ -248,7 +342,7 @@ $('share').onclick=()=>{const c=condOf(day());const t=`심심풀이 마을 ${day
  navigator.clipboard.writeText(t).then(()=>toast('복사했어요!','카톡에 붙여 넣어 보세요'),()=>toast('복사가 안 됐어요',t.slice(0,30)))};
 
 function render(){
- attRender();radar();$('coins').textContent=coins.toLocaleString();$('pcoins').textContent=coins.toLocaleString();
+ try{homeRender()}catch(e){}attRender();try{jbRender()}catch(e){}radar();$('coins').textContent=coins.toLocaleString();$('pcoins').textContent=coins.toLocaleString();
  const sn=(streak.last===day()||streak.last===day(-1))?streak.n:0;$('streak').textContent=`연속 ${sn}일 · 다 하면 보너스 100`;
  $('stamps').innerHTML=Object.keys(G).map(k=>`<div class="st${st.done.includes(k)?' on':''}"><i>${st.done.includes(k)?'<img src="img/ui_stamp.webp" alt="완료">':G[k].s}</i>${G[k].b}</div>`).join('');
  Object.keys(G).forEach(k=>$('b-'+k).classList.toggle('done',st.done.includes(k)));
@@ -274,13 +368,50 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='brain'||!G[d.g])r
  if(typeof d.perf==='number'){const v=Math.max(0,Math.min(100,Math.round(d.perf))),t=day();perf[t]=perf[t]||{};perf[t][d.g]=Math.max(perf[t][d.g]||0,v);prune();store.set('bv_perf',perf);sub=`${AX.find(a=>a[0]===d.g)[1]} 능력치 ${v}점 측정`}
  if(st.date!==day())st={date:day(),done:[]};
  if(d.stamp&&!st.done.includes(d.g)){st.done.push(d.g);msg+=(msg?' · ':'')+'오늘 도장 쾅!';
-  if(st.done.length===Object.keys(G).length){coins+=100;streak={n:streak.last===day(-1)?streak.n+1:1,last:day()};msg='오늘의 심심풀이 완료! 보너스 +100';[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.25),i*110))}}
+  if(st.done.length===Object.keys(G).length){coins+=100;streak={n:streak.last===day(-1)?streak.n+1:1,last:day()};msg='오늘의 심심풀이 완료! 보너스 +100';window.BV?.jingle?.('rank')}}
  save();render();if(msg||sub)toast(msg||'측정 완료',msg?sub:'')});
 
 $('items').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;const s=SHOP.find(x=>x.id===b.dataset.id);
  if(owned.includes(s.id)){toast('이미 마을에 설치했어요');return}
  if(coins<s.p){toast('코인이 부족해요');return}
- coins-=s.p;owned.push(s.id);save();render();snd(880,.2);toast(s.n+' 설치 완료! 지도를 보세요');scrollTo({top:0,behavior:'smooth'})});
+ coins-=s.p;owned.push(s.id);save();render();window.BV?.jingle?.('stamp');toast(s.n+' 설치 완료! 지도를 보세요');scrollTo({top:0,behavior:'smooth'})});
+
+
+// ---- 마을 주크박스: 코인으로 노래를 모아서 마을 배경음악으로 골라요 ----
+let jown=store.get('bv_juke',['theme','village']);
+function jbRender(){const J=(window.BV&&BV.JUKE)||[],sel=window.BVBGM?BVBGM.song:'';
+ $('jb').innerHTML=J.filter(([k])=>BV.TR[k]).map(([k,n,p])=>{const o=p===0||jown.includes(k);return`<button data-k="${k}" class="${k===sel?'on':''}${o?'':' lk'}"><span class="eq"><i></i><i></i><i></i></span><span>${n}<small>${k===sel?'지금 나와요':o?'눌러서 틀기':p+'코인'}</small></span></button>`}).join('');
+ const c=J.find(x=>x[0]===sel);$('jnow').textContent=c?'♪ '+c[1]:''}
+$('jb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,it=BV.JUKE.find(x=>x[0]===k);
+ if(!(it[2]===0||jown.includes(k))){if(coins<it[2]){toast('코인이 부족해요',it[2]+'코인이 필요해요');return}coins-=it[2];jown.push(k);store.set('bv_juke',jown);save();render();BV.jingle('coin');toast(it[1]+' 노래를 모았어요!','마을 배경음악으로 틀었어요')}
+ try{localStorage.setItem('bv_jsel',k);localStorage.setItem('bv_bgm','1')}catch(x){}sndUI();BVBGM.swap(k);BVBGM.start();setTimeout(jbRender,50)});
+addEventListener('load',()=>{try{jbRender()}catch(e){}});
+// ---- 미니멀 화면: 탭 · 두뇌 나이 · 게임 카드 · 기록 · 설정 ----
+const IMGB={liar:'police',alchemy:'alchemy',photo:'photo',mill:'mill',tteok:'tteok'};
+const NM={liar:'사건 파일',alchemy:'숫자 연금술',photo:'기억 사진관',mill:'물레방아 수로',tteok:'떡방아 리듬'};
+const raw=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+function progOf(k){try{if(k==='liar'){const s=raw('liar_solved',{});return Object.keys(s).length+'건 해결'}
+ if(k==='alchemy')return (raw('alc_level',1))+'단계';if(k==='photo')return '최고 '+raw('photo_best',0)+'장';if(k==='mill')return raw('mill_level',1)+'단계';
+ if(k==='tteok'){let b=0;for(let i=0;i<localStorage.length;i++){const kk=localStorage.key(i);if(kk.startsWith('tteok3_'))b=Math.max(b,+localStorage.getItem(kk)||0)}return b?'최고 '+b.toLocaleString()+'점':'아직 기록 없음'}}catch(e){}return''}
+const ageOf=v=>Math.round(20+(100-v)*.5);
+function homeRender(){const c=condOf(day()),y=condOf(day(-1)),n=st.done.length;
+ $('bage').textContent=c?ageOf(c.v)+'세':'-';
+ $('bsub').textContent=c?(y?(ageOf(y.v)-ageOf(c.v)>0?`어제보다 ${ageOf(y.v)-ageOf(c.v)}살 젊어졌어요`:ageOf(y.v)===ageOf(c.v)?'어제와 같아요':'오늘은 조금 피곤한가 봐요'):'게임을 할수록 정확해져요'):'게임 하나만 해도 측정돼요';
+ $('bars').innerHTML=Object.keys(G).map(k=>`<i class="${st.done.includes(k)?'on':''}"></i>`).join('');
+ $('bfoot').textContent=n>=5?'오늘 5 / 5 완료 · 보너스 받았어요':`오늘 ${n} / 5 완료 · ${5-n}개 남았어요`;
+ const ks=Object.keys(G);
+ $('games').innerHTML=ks.map((k,i)=>{const d=st.done.includes(k),w=i===ks.length-1&&ks.length%2;return`<button class="gc${d?'':' todo'}${w?' wide':''}" data-g="${k}"><img src="img/b_${IMGB[k]}.webp" alt=""><span><b>${NM[k]}</b><br><small>${G[k].s} · ${progOf(k)}</small><br>${d?'<em class="ok">오늘 완료</em>':'<em>오늘 아직 안 했어요</em>'}</span></button>`}).join('');
+ const r=$('recs');if(r){const s=raw('liar_solved',{});r.innerHTML=`<div><small>연속 출석</small><b>${(streak.last===day()||streak.last===day(-1))?streak.n:0}일</b></div><div><small>해결한 사건</small><b>${Object.keys(s).length}건</b></div><div><small>연금술</small><b>${raw('alc_level',1)}단계</b></div><div><small>물레방아</small><b>${raw('mill_level',1)}단계</b></div>`}}
+$('games').addEventListener('click',e=>{const b=e.target.closest('.gc');if(b)openNow(b.dataset.g)});
+function tab(t){document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===t));document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));scrollTo(0,0);try{localStorage.setItem('bv_tab',t)}catch(e){}}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.tab)});
+tab('home');
+const flag=(k,d)=>{try{return localStorage.getItem(k)!=='0'}catch(e){return d}};
+$('optBgm').checked=flag('bv_bgm');$('optSfx').checked=flag('bv_sfx');$('optVib').checked=flag('bv_vib');
+$('optBgm').onchange=e=>{try{localStorage.setItem('bv_bgm',e.target.checked?'1':'0')}catch(x){}sndUI();window.BVBGM&&(e.target.checked?BVBGM.start():BVBGM.stop())};
+$('optSfx').onchange=e=>{try{localStorage.setItem('bv_sfx',e.target.checked?'1':'0')}catch(x){}};
+$('optVib').onchange=e=>{try{localStorage.setItem('bv_vib',e.target.checked?'1':'0')}catch(x){}};
+$('optTut').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('bv_tut_')).forEach(k=>localStorage.removeItem(k))}catch(e){}toast('안내를 다시 보여 줄게요','게임에 들어가면 나와요')};
 
 // ---- 7일 출석 선물 ----
 const ATT=[{c:50},{d:'lanterns',n:'청사초롱'},{c:100},{d:'arch',n:'꽃 아치'},{d:'snowman',n:'눈사람'},{d:'windmill',n:'풍차'},{d:'pavilion',n:'정자',d2:'maple',n2:'단풍나무'}];
@@ -294,7 +425,7 @@ function attCheck(){if(att.last===day())return;att.n++;att.last=day();const a=AT
  if(a.d){const n1=give(a.d),n2=a.d2?give(a.d2):false;img=`img/d_${a.d}.webp`;html=`<h3>출석 ${att.n}일째!</h3><img src="${img}" alt=""><p>${n1?`<b>${a.n}</b>${a.d2&&n2?` · <b>${a.n2}</b>`:''}을(를) 마을에 세웠어요`:'이미 있는 장식이라 100코인으로 바꿔 드렸어요'}</p>`}
  else{coins+=a.c;html=`<h3>출석 ${att.n}일째!</h3><img src="img/ui_coin.webp" alt=""><p>코인 <b>${a.c}</b>개를 받았어요</p>`}
  store.set('bv_att',att);save();$('attw').innerHTML=html+'<button id="attok">고마워요!</button>';$('attm').classList.add('on');
- $('attok').onclick=()=>{$('attm').classList.remove('on');render();scrollTo({top:0,behavior:'smooth'})};[523,659,784].forEach((f,i)=>setTimeout(()=>snd(f,.2),i*120))}
+ $('attok').onclick=()=>{$('attm').classList.remove('on');render();scrollTo({top:0,behavior:'smooth'})};window.BV?.jingle?.('big')}
 // ---- 주민 말풍선 ----
 const SAY={liar:['경찰서에 새 사건이래!','발자국이 이상해…','범인은 누굴까?'],alchemy:['연금술 공방 가 봤어?','24 만들기 어려워','60초 도전 해 봐!'],photo:['사진관 새 배경 봤어?','틀린 곳 찾았다!','바닷가 사진 예뻐'],tteok:['떡방아 리듬 신나!','쿵떡! 쿵떡!','토끼 한복 귀엽다'],mill:['논에 물 대야 해','다리는 못 돌려!','풍년이 왔으면']};
 const GEN=['오늘 날씨 좋다','심심한데 놀자~','도장 다 모았어?','코인 모아서 꾸미자','안녕! 반가워'];

@@ -6,7 +6,7 @@
 <title>떡방아 리듬</title>
 <meta name="claude:search" content="떡방아 리듬은 보름달 뜬 마을 마당에서 토끼가 절구를 찧는 박자에 맞춰 화면을 톡 치는 모바일 리듬 게임 시제품입니다. 신나는 국악 퓨전 곡 세 곡과 연주곡 세 곡이 있고, 떡이 노란 선에 닿을 때 누르면 그 음이 울립니다. 쉬움부터 지옥까지 네 난이도가 있는 캐주얼 리듬 탭 게임입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE 포근한 한가위 밤, 신나는 장단 / IDEA 보름달 아래 마당에서 떡방아 찧는 토끼 / PICTURE 그림책풍 토끼·절구·밤 마당
    COLOUR 남색 밤 + 노란 보름달 + 흰 떡·금빛 꿀떡 / TYPE Jua / LAYOUT 전체 화면 캔버스 */
@@ -20,7 +20,7 @@ canvas{display:block;touch-action:none}
 <script>
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
-const F='Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+const F='"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 let W,H,dpr,bg,groundY,hitX,laneY,spd;
 let ac,state='title',score=0,combo=0,maxCombo=0,cakes=0,hits=0,revived=false;
 let paid=0,MX=0,MY=0,notes=[],bpm=90,swing=0,squash=0;
@@ -227,21 +227,21 @@ function calTap(){if(!ac||cal.done)return;swing=1;const tt=raw();let b=cal.beats
 function setOff(d){OFF=Math.max(-.25,Math.min(.35,OFF+d));try{localStorage.setItem('tteok_off',OFF)}catch(e){}}
 function panel(h){const w=Math.min(W*.88,360),x=(W-w)/2,y=H/2-h/2;ctx.fillStyle='rgba(5,6,25,.72)';ctx.fillRect(0,0,W,H);ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,24):ctx.rect(x,y,w,h);ctx.fillStyle='#22306a';ctx.fill();ctx.strokeStyle='rgba(255,215,104,.6)';ctx.lineWidth=2;ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';return{x,y,w}}
 function drawCalib(){btns=[];const{x,y,w}=panel(330),n=raw();
- ctx.fillStyle='#ffd768';ctx.font='22px '+F;ctx.fillText('박자 맞추기',W/2,y+32);
- ctx.fillStyle='#fff';ctx.font='15px '+F;ctx.fillText(cal.done?'다 됐어요! 이제 판정이 내 폰에 맞춰져요':'북소리가 들릴 때마다 화면을 톡 (8번)',W/2,y+62);
+ ctx.fillStyle='#ffd768';ctx.font='800 22px '+F;ctx.fillText('박자 맞추기',W/2,y+32);
+ ctx.fillStyle='#fff';ctx.font='800 15px '+F;ctx.fillText(cal.done?'다 됐어요! 이제 판정이 내 폰에 맞춰져요':'북소리가 들릴 때마다 화면을 톡 (8번)',W/2,y+62);
  let k=0;for(const t of cal.beats)if(t<=n)k++;const p=Math.max(0,1-(n-(cal.beats[k-1]||-9))/.25);
  ctx.fillStyle=`rgba(255,227,107,${.25+p*.6})`;ctx.beginPath();ctx.arc(W/2,y+120,26+p*14,0,7);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='14px '+F;ctx.fillText(`${Math.min(8,cal.taps.length)} / 8 · 현재 보정 ${Math.round(OFF*1000)}ms`,W/2,y+170);
+ ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='800 14px '+F;ctx.fillText(`${Math.min(8,cal.taps.length)} / 8 · 현재 보정 ${Math.round(OFF*1000)}ms`,W/2,y+170);
  const bw=(w-56)/2;button(x+20,y+196,bw,44,'− 10ms','#5a6fd8','#3442a0',()=>setOff(-.01));button(x+36+bw,y+196,bw,44,'+ 10ms','#5a6fd8','#3442a0',()=>setOff(.01));
  button(x+20,y+252,bw,52,'다시 재기','#6aa86a','#3f7d45',calStart);button(x+36+bw,y+252,bw,52,'완료','#ff9a5a','#e0533c',()=>{music(false);state='title'});
- ctx.font='12px '+F;ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillText('떡이 늦게 맞는 느낌이면 +, 일찍 맞는 느낌이면 −',W/2,y+318)}
+ ctx.font='800 12px '+F;ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillText('떡이 늦게 맞는 느낌이면 +, 일찍 맞는 느낌이면 −',W/2,y+318)}
 function drawCost(){btns=[];const{x,y,w}=panel(360);
- ctx.fillStyle='#ffd768';ctx.font='22px '+F;ctx.fillText('토끼 의상',W/2,y+30);
- pic('ui_coin',W/2-40,y+48,22,22);ctx.fillStyle='#fff';ctx.font='16px '+F;ctx.textAlign='left';ctx.fillText(coins().toLocaleString(),W/2-12,y+60);ctx.textAlign='center';
+ ctx.fillStyle='#ffd768';ctx.font='800 22px '+F;ctx.fillText('토끼 의상',W/2,y+30);
+ pic('ui_coin',W/2-40,y+48,22,22);ctx.fillStyle='#fff';ctx.font='800 16px '+F;ctx.textAlign='left';ctx.fillText(coins().toLocaleString(),W/2-12,y+60);ctx.textAlign='center';
  const cw=(w-40)/3;COST.forEach((c,i)=>{const cx=x+14+i*(cw+6),own=owned.includes(c.k),on=cost===i;
   ctx.fillStyle=on?'rgba(255,215,104,.25)':'rgba(255,255,255,.08)';ctx.beginPath();ctx.roundRect?ctx.roundRect(cx,y+80,cw,200,16):ctx.rect(cx,y+80,cw,200);ctx.fill();
   const ih=130,iw=ih*asp(c.k+'_up');pic(c.k+'_up',cx+cw/2-iw/2,y+88,iw,ih);if(!own)pic('ui_lock',cx+cw-30,y+86,26,26);
-  ctx.fillStyle='#fff';ctx.font='14px '+F;ctx.fillText(c.n,cx+cw/2,y+232);
+  ctx.fillStyle='#fff';ctx.font='800 14px '+F;ctx.fillText(c.n,cx+cw/2,y+232);
   button(cx+6,y+244,cw-12,30,on?'입는 중':own?'입기':c.p+'코인',on?'#8a8a8a':own?'#6aa86a':'#ff9a5a',on?'#6a6a6a':own?'#3f7d45':'#e0533c',()=>buy(i))});
  button(x+20,y+296,w-40,48,'돌아가기','#5a6fd8','#3442a0',()=>{state='title'})}
 // ---- 입력 ----
@@ -256,7 +256,7 @@ cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',rel
 
 // ---- 그리기 ----
 function button(x,y,w,h,label,c1,c2,fn){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,Math.min(18,h/2)):ctx.rect(x,y,w,h);const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fill();
- ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x+10,y+h-4,w-20,3);ctx.fillStyle='#fff';ctx.font=Math.round(Math.min(h*.38,20))+'px '+F;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2+1);btns.push({x,y,w,h,fn})}
+ ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x+10,y+h-4,w-20,3);ctx.fillStyle='#fff';ctx.font='800 '+Math.round(Math.min(h*.38,20))+'px '+F;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2+1);btns.push({x,y,w,h,fn})}
 let last=performance.now(),shake=0,flashL=0;
 function frame(tm){
  const dt=Math.min(.05,(tm-last)/1000);last=tm;
@@ -300,21 +300,21 @@ function frame(tm){
  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.life-=dt;if(f.life<=0){FX.splice(i,1);continue}const k=1-f.life/f.max,s=f.s*(.6+k*.8);pic(f.n,f.x-s/2,f.y-s/2,s,s,1-k)}
  ctx.textAlign='center';ctx.textBaseline='middle';
  for(let i=TX.length-1;i>=0;i--){const t=TX[i];t.life-=dt;if(t.life<=0){TX.splice(i,1);continue}const a=.8-t.life,sc=a<.1?.6+a*4:1;
-  ctx.globalAlpha=Math.min(1,t.life*3);ctx.font=Math.round(t.s*sc)+'px '+F;ctx.lineWidth=5;ctx.strokeStyle='rgba(20,15,50,.85)';ctx.strokeText(t.t,t.x,t.y-a*30);ctx.fillStyle=t.col;ctx.fillText(t.t,t.x,t.y-a*30)}
+  ctx.globalAlpha=Math.min(1,t.life*3);ctx.font='800 '+Math.round(t.s*sc)+'px '+F;ctx.lineWidth=5;ctx.strokeStyle='rgba(20,15,50,.85)';ctx.strokeText(t.t,t.x,t.y-a*30);ctx.fillStyle=t.col;ctx.fillText(t.t,t.x,t.y-a*30)}
  ctx.globalAlpha=1;ctx.restore();
  // 머리
  const T=TRACKS[trk];
- ctx.textAlign='left';ctx.font='18px '+F;ctx.lineWidth=4;ctx.strokeStyle='rgba(20,15,50,.7)';const ttl=state==='title'?'떡방아 리듬':T.n;ctx.strokeText(ttl,16,26);ctx.fillStyle='#ffd768';ctx.fillText(ttl,16,26);
- ctx.font='14px '+F;ctx.fillStyle=D.c;ctx.strokeText(D.n,16,48);ctx.fillText(D.n,16,48);ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText(' · 떡 '+cakes+'개',16+ctx.measureText(D.n).width,48);
+ ctx.textAlign='left';ctx.font='800 18px '+F;ctx.lineWidth=4;ctx.strokeStyle='rgba(20,15,50,.7)';const ttl=state==='title'?'떡방아 리듬':T.n;ctx.strokeText(ttl,16,26);ctx.fillStyle='#ffd768';ctx.fillText(ttl,16,26);
+ ctx.font='800 14px '+F;ctx.fillStyle=D.c;ctx.strokeText(D.n,16,48);ctx.fillText(D.n,16,48);ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText(' · 떡 '+cakes+'개',16+ctx.measureText(D.n).width,48);
  if(state==='play'||state==='over'){const gw=Math.min(130,W*.34),gx=W-16-gw;ctx.fillStyle='rgba(20,20,50,.55)';ctx.beginPath();ctx.roundRect?ctx.roundRect(gx-2,16,gw+4,16,8):ctx.rect(gx,16,gw,16);ctx.fill();
   ctx.fillStyle=hp>50?'#fff3d6':hp>25?'#ffc45a':'#ff6b6b';ctx.beginPath();ctx.roundRect?ctx.roundRect(gx,18,Math.max(0,gw*hp/100),12,6):ctx.rect(gx,18,gw*hp/100,12);ctx.fill();
   pic('ui_heart',gx-30,11,26,24);
-  ctx.textAlign='right';ctx.font='13px '+F;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText('최고 '+getBest(trk,diff).toLocaleString(),W-16,48);
+  ctx.textAlign='right';ctx.font='800 13px '+F;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText('최고 '+getBest(trk,diff).toLocaleString(),W-16,48);
   if(mode==='audio'&&dur){const p=Math.max(0,Math.min(1,(n-t0)/dur));ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(16,60,W-32,4);ctx.fillStyle='#ffd768';ctx.fillRect(16,60,(W-32)*p,4)}
-  ctx.textAlign='center';ctx.font='36px '+F;ctx.lineWidth=6;ctx.strokeStyle='rgba(20,15,50,.7)';ctx.strokeText(score.toLocaleString(),W/2,94);ctx.fillStyle='#fff';ctx.fillText(score.toLocaleString(),W/2,94);
-  if(combo>1){ctx.font='16px '+F;ctx.strokeText(combo+' 콤보 · '+bpm+' BPM',W/2,122);ctx.fillStyle='#ffe36b';ctx.fillText(combo+' 콤보 · '+bpm+' BPM',W/2,122)}}
- ctx.textAlign='center';ctx.font='12px '+F;ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillText('시제품 v0.4 · 소리를 켜고 해 보세요',W/2,H-12);
- if(state==='load'){ctx.fillStyle='rgba(8,10,30,.6)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='22px '+F;ctx.fillText(loading,W/2,H*.4)}
+  ctx.textAlign='center';ctx.font='800 36px '+F;ctx.lineWidth=6;ctx.strokeStyle='rgba(20,15,50,.7)';ctx.strokeText(score.toLocaleString(),W/2,94);ctx.fillStyle='#fff';ctx.fillText(score.toLocaleString(),W/2,94);
+  if(combo>1){ctx.font='800 16px '+F;ctx.strokeText(combo+' 콤보 · '+bpm+' BPM',W/2,122);ctx.fillStyle='#ffe36b';ctx.fillText(combo+' 콤보 · '+bpm+' BPM',W/2,122)}}
+ ctx.textAlign='center';ctx.font='800 12px '+F;ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillText('시제품 v0.4 · 소리를 켜고 해 보세요',W/2,H-12);
+ if(state==='load'){ctx.fillStyle='rgba(8,10,30,.6)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='800 22px '+F;ctx.fillText(loading,W/2,H*.4)}
  if(state==='title')drawTitle();
  if(state==='calib')drawCalib();
  if(state==='cost')drawCost();
@@ -323,8 +323,8 @@ function frame(tm){
 }
 function drawTitle(){
  btns=[];ctx.fillStyle='rgba(8,10,30,.62)';ctx.fillRect(0,0,W,H);
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='23px '+F;ctx.fillText('떡이 노란 링에 닿을 때 톡!',W/2,H*.1);
- ctx.font='14px '+F;ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText(toastMsg||'칠 때마다 음이 울려요 · 막 누르면 반죽이 줄어요',W/2,H*.1+26);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='800 23px '+F;ctx.fillText('떡이 노란 링에 닿을 때 톡!',W/2,H*.1);
+ ctx.font='800 14px '+F;ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText(toastMsg||'칠 때마다 음이 울려요 · 막 누르면 반죽이 줄어요',W/2,H*.1+26);
  const w=Math.min(W*.9,400),x=(W-w)/2,cw=(w-18)/4;let y=H*.1+46;
  DIFFS.forEach((d,i)=>{const on=i===diff;button(x+i*(cw+6),y,cw,42,d.n,on?d.c:'rgba(255,255,255,.16)',on?d.c:'rgba(255,255,255,.08)',()=>{diff=i;try{localStorage.setItem('tteok2_diff',i)}catch(e){}})});
  y+=52;const tw=(w-12)/4;
@@ -332,10 +332,10 @@ function drawTitle(){
  button(x+2*(tw+4)+4,y,tw,40,'박자 맞추기','#6aa86a','#3f7d45',calStart);button(x+3*(tw+4)+4,y,tw,40,'토끼 의상','#d96a9a','#a8407a',()=>{state='cost';toastMsg=''});
  y+=52;const LIST=TRACKS.map((T,i)=>[T,i]).filter(([T])=>tpage?T.synth!==undefined:T.synth===undefined),h=Math.min(68,(H-y-30)/Math.max(3,LIST.length)-8);
  LIST.forEach(([T,i])=>{button(x,y,w,h,'',T.c[0],T.c[1],()=>start(i));
-  ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font=Math.round(Math.min(20,h*.34))+'px '+F;ctx.fillText(T.n,x+18,y+h*.36);
+  ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='800 '+Math.round(Math.min(20,h*.34))+'px '+F;ctx.fillText(T.n,x+18,y+h*.36);
   const bp=T.synth!==undefined?(SONGS[T.synth].bpm+DIFFS[diff].bpm):(T.bpm||{rhythm150:152,rhythm135:152,rhythm170:172}[T.k]);
-  ctx.font='12px '+F;ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillText(T.d+' · '+bp+' BPM'+(T.synth!==undefined?' · 끝없이':''),x+18,y+h*.72);
-  ctx.textAlign='right';ctx.font='12px '+F;ctx.fillText('최고 '+getBest(i,diff).toLocaleString(),x+w-14,y+h/2);
+  ctx.font='800 12px '+F;ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillText(T.d+' · '+bp+' BPM'+(T.synth!==undefined?' · 끝없이':''),x+18,y+h*.72);
+  ctx.textAlign='right';ctx.font='800 12px '+F;ctx.fillText('최고 '+getBest(i,diff).toLocaleString(),x+w-14,y+h/2);
   y+=h+8});
  ctx.textAlign='center';
 }
@@ -343,13 +343,13 @@ function drawOver(){
  btns=[];ctx.fillStyle='rgba(5,6,25,.72)';ctx.fillRect(0,0,W,H);
  const w=Math.min(W*.86,350),h=revived||cleared?280:350,x=(W-w)/2,y=H/2-h/2,acc=Math.round((pf+gd*.6)/Math.max(1,pf+gd+ms)*100);
  ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,24):ctx.rect(x,y,w,h);ctx.fillStyle='#22306a';ctx.fill();ctx.strokeStyle='rgba(255,215,104,.6)';ctx.lineWidth=2;ctx.stroke();
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffd768';ctx.font='24px '+F;ctx.fillText(cleared?'완곡!':'떡방아 끝!',W/2,y+32);
- ctx.font='14px '+F;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(`${TRACKS[trk].n} · ${DIFFS[diff].n}`,W/2,y+58);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffd768';ctx.font='800 24px '+F;ctx.fillText(cleared?'완곡!':'떡방아 끝!',W/2,y+32);
+ ctx.font='800 14px '+F;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(`${TRACKS[trk].n} · ${DIFFS[diff].n}`,W/2,y+58);
  if(cleared){const st=acc>=90?3:acc>=75?2:1;for(let i=0;i<3;i++)pic(i<st?'ui_star':'ui_star',W/2-66+i*44,y+70,40,38,i<st?1:.25)}
- ctx.fillStyle='#fff';ctx.font='40px '+F;ctx.fillText(score.toLocaleString(),W/2,y+(cleared?138:100));
- ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='15px '+F;const yb=y+(cleared?172:136);ctx.fillText(`정확도 ${acc}% · 최고 콤보 ${maxCombo}`,W/2,yb);ctx.fillText(`딱! ${pf} · 좋아 ${gd} · 놓침 ${ms} · 떡 ${cakes}개`,W/2,yb+22);
+ ctx.fillStyle='#fff';ctx.font='800 40px '+F;ctx.fillText(score.toLocaleString(),W/2,y+(cleared?138:100));
+ ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='800 15px '+F;const yb=y+(cleared?172:136);ctx.fillText(`정확도 ${acc}% · 최고 콤보 ${maxCombo}`,W/2,yb);ctx.fillText(`딱! ${pf} · 좋아 ${gd} · 놓침 ${ms} · 떡 ${cakes}개`,W/2,yb+22);
  let yy=yb+46;
- if(!revived&&!cleared){button(x+22,yy,w-44,52,'광고 보고 이어하기','#ff9a5a','#e0533c',revive);ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='12px '+F;ctx.fillText(mode==='audio'?'시제품: 광고 없이 2초 전부터 반죽 70%로 이어져요':'시제품: 광고 없이 반죽 70%로 이어져요',W/2,yy+64);yy+=80}
+ if(!revived&&!cleared){button(x+22,yy,w-44,52,'광고 보고 이어하기','#ff9a5a','#e0533c',revive);ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='800 12px '+F;ctx.fillText(mode==='audio'?'시제품: 광고 없이 2초 전부터 반죽 70%로 이어져요':'시제품: 광고 없이 반죽 70%로 이어져요',W/2,yy+64);yy+=80}
  button(x+22,yy,(w-52)/2,50,'다시 하기','#6b8cff','#3c4cc4',()=>start(trk));button(x+30+(w-52)/2,yy,(w-52)/2,50,'곡 바꾸기','#6aa86a','#3f7d45',()=>{state='title';toastMsg=''});
 }
 addEventListener('resize',layout);layout();
