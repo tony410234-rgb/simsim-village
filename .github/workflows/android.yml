@@ -25,19 +25,21 @@ jobs:
         run: |
           mkdir -p cap/www
           cp -r index.html liar.html alchemy.html photo.html mill.html tteok.html common.js img a cap/www/
+          cp version.json cap/www/ 2>/dev/null || echo '{"version":"v0"}' > cap/www/version.json
           echo "게임 파일 $(find cap/www -type f | wc -l)개"
 
       - name: 앱 껍데기(Capacitor) 만들기
         working-directory: cap
         run: |
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6 @capgo/capacitor-updater@6
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.tony410234.simsim",
             "appName": "심심풀이 마을",
             "webDir": "www",
-            "android": { "backgroundColor": "#8fcf6a" }
+            "android": { "backgroundColor": "#8fcf6a" },
+            "plugins": { "CapacitorUpdater": { "autoUpdate": false, "statsUrl": "", "appReadyTimeout": 20000 } }
           }
           EOF
           npx cap add android
