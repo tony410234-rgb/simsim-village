@@ -38,7 +38,7 @@ jobs:
             "appId": "com.tony410234.simsim",
             "appName": "심심풀이 마을",
             "webDir": "www",
-            "android": { "backgroundColor": "#8fcf6a" },
+            "android": { "backgroundColor": "#f5f5f2" },
             "plugins": { "CapacitorUpdater": { "autoUpdate": false, "statsUrl": "", "appReadyTimeout": 20000 } }
           }
           EOF
@@ -70,7 +70,7 @@ jobs:
                   ic.save(f'mipmap-{d}/{n}')
           for p in glob.glob('drawable*/splash.png'):
               w, h = Image.open(p).size
-              sp = Image.new('RGBA', (w, h), (143, 207, 106, 255))
+              sp = Image.new('RGBA', (w, h), (245, 245, 242, 255))
               s = min(w, h) // 3
               ic = icon.resize((s, s), Image.LANCZOS)
               sp.paste(ic, ((w - s) // 2, (h - s) // 2), ic)
