@@ -193,7 +193,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 <section class="att"><h2>7일 출석 선물 <small id="attn"></small></h2><div class="cal" id="cal"></div></section>
 <div class="attm" id="attm"><div class="in" id="attw"></div></div>
 <section class="shop"><h2>마을 꾸미기</h2><div class="items" id="items"></div>
-<p class="note">시제품: 광고 버튼은 광고 없이 바로 작동해요. 기록은 이 기기에만 저장돼요.</p></section>
+<p class="note">시제품: 광고 버튼은 광고 없이 바로 작동해요. 기록은 이 기기에만 저장돼요. <span id="ver"></span></p></section>
 
 <style>
 .play{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:10}
@@ -304,6 +304,18 @@ function chat(){if(document.hidden||cur)return;const w=$('wk'+(1+(Math.random()*
  b.querySelector('text').textContent=pool[Math.random()*pool.length|0];b.classList.add('on');setTimeout(()=>b.classList.remove('on'),3200)}
 setInterval(chat,4200);setTimeout(chat,1500);
 render();setTimeout(attCheck,600);
+// ---- 앱 자동 업데이트: 켤 때 GitHub에 새 게임 파일이 있으면 받아서 바꿔요 ----
+(async()=>{const C=window.Capacitor,U=C&&C.Plugins&&C.Plugins.CapacitorUpdater;if(!U||!(C.isNativePlatform&&C.isNativePlatform()))return;
+ const t0=Date.now();try{await U.notifyAppReady()}catch(e){}
+ try{const mine=await fetch('version.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({version:'?'}));
+  const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
+  const rem=await fetch('https://raw.githubusercontent.com/tony410234-rgb/simsim-village/main/version.json?t='+Date.now(),{cache:'no-store',signal:ctl.signal}).then(r=>r.json());
+  if(!rem.version||!rem.url||rem.version===mine.version)return;
+  const b=await U.download({url:rem.url,version:rem.version});
+  if(Date.now()-t0<15000&&!cur){toast('새 버전을 받았어요!','잠깐만요, 바로 적용할게요');setTimeout(()=>U.set({id:b.id}),1500)}
+  else{await U.next({id:b.id});toast('새 버전을 받았어요','앱을 다시 켜면 적용돼요')}
+ }catch(e){}})();
+fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(v=>{$('ver').textContent='· '+v.version}).catch(()=>{});
 // 안드로이드 앱: 뒤로 가기 버튼 — 게임 중이면 마을로, 마을이면 앱 종료
 try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{if($('attm').classList.contains('on'))$('attm').classList.remove('on');else if(cur)close();else A.exitApp()})}catch(e){}
 }
