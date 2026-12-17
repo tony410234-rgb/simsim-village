@@ -44,6 +44,21 @@ jobs:
           print('검사 통과')
           PY
 
+      - name: 앱 자동 업데이트용 게임 묶음 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v${{ github.run_number }}-$(TZ=Asia/Seoul date '+%m%d')"
+          URL="https://github.com/${{ github.repository }}/releases/download/web/bundle-$V.zip"
+          printf '{"version":"%s","url":"%s"}\n' "$V" "$URL" > version.json
+          zip -qr "bundle-$V.zip" index.html liar.html alchemy.html photo.html mill.html tteok.html common.js version.json img a
+          gh release view web > /dev/null 2>&1 || gh release create web --title "앱 자동 업데이트용 (건드리지 마세요)" --notes "설치된 앱이 여기서 새 게임 파일을 받아요." --latest=false --target "${{ github.sha }}"
+          gh release upload web "bundle-$V.zip" --clobber
+          rm -f "bundle-$V.zip"
+          echo "게임 버전 $V 올림"
+          echo "## 게임 버전 $V" >> $GITHUB_STEP_SUMMARY
+          echo "설치된 앱은 다음에 켤 때 이 버전으로 자동 업데이트돼요." >> $GITHUB_STEP_SUMMARY
+
       - name: 저장소에 반영
         run: |
           git config user.name "github-actions[bot]"
