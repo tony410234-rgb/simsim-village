@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>경찰서 사건 수첩</title>
+<meta name="claude:search" content="경찰서 사건 수첩은 동물 마을의 사건을 다섯 가지 추리 방식으로 푸는 모바일 두뇌 퍼즐 게임 시제품입니다. 거짓말쟁이 찾기, 몽타주 대조, 도착 순서 맞히기, 금고 비밀번호 풀기, 알리바이 표 채우기가 번갈아 나옵니다. 오늘의 사건과 끝없는 사건 목록이 있고, 그림책풍 동물 일러스트로 꾸민 논리 퍼즐 모음입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE 아기자기한 동화 속 추리 / IDEA 경찰서 게시판에 붙은 사건 쪽지 / PICTURE 사건마다 바뀌는 추리 판
+   COLOUR 숲 초록 바탕 + 크림색 쪽지 + 다홍 강조 / TYPE Jua 제목 + Gowun Dodum 본문 / LAYOUT 한 열 모바일 */
+:root{color-scheme:light;--bg:#2f6b4f;--deep:#1d4634;--paper:#fffaf0;--ink:#2a2420;--acc:#e8553f;--gold:#f4c04e;--mute:#7a6f63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(rgba(29,70,52,.72),rgba(29,70,52,.86)),url(img/bg_police.webp) center/cover fixed,var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{color:#fff;padding:14px 16px 0;max-width:560px;margin:0 auto}
+.top h1{margin:0;font:400 28px/1.05 Jua,sans-serif;text-shadow:0 3px 0 var(--deep);display:flex;align-items:center;gap:6px}.top h1 img{width:36px;height:36px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.streak{font-family:Jua;font-size:14px;background:rgba(0,0,0,.22);padding:4px 12px;border-radius:99px;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tabs button{flex:1;min-height:44px;border-radius:14px 14px 0 0;background:rgba(255,255,255,.18);color:#fff;font-family:Jua;font-size:17px}
+.tabs button.on{background:var(--paper);color:var(--ink)}
+.types{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12px}
+.types span{background:rgba(255,255,255,.16);padding:2px 9px;border-radius:99px}
+</style>
+<style>
+.top h1{font-size:clamp(20px,6.4vw,28px);white-space:nowrap}.rk{display:flex;align-items:center;gap:3px;font-family:Jua;font-size:12px;background:rgba(0,0,0,.22);padding:2px 10px 2px 4px;border-radius:99px;white-space:nowrap;margin-left:auto}.rk img{width:26px;height:26px}
+.face{position:fixed;left:50%;top:38%;z-index:60;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:fpop .4s cubic-bezier(.3,1.6,.5,1)}
+.face img{width:150px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}.face span{background:#fff;border-radius:16px;padding:6px 14px;font-family:Jua;font-size:18px;margin-top:-8px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.face.sur{animation:fpop .4s cubic-bezier(.3,1.6,.5,1),fshake .5s .4s}
+@keyframes fpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes fshake{25%{margin-left:-8px}75%{margin-left:8px}}
+.scene{margin:-6px -4px 10px;animation:pop .5s}.scene img{width:100%;border-radius:16px;display:block}.scene b{display:block;font-family:Jua;color:var(--acc);margin-top:6px}
+.promo{display:flex;align-items:center;justify-content:center;gap:8px;font-family:Jua;font-size:20px;color:#b07a10;margin-bottom:6px}.promo img{width:54px;animation:pop .6s}
+.foot{display:grid;gap:2px;background:linear-gradient(#eef6ff,#dfeaf7);border-radius:14px;padding:6px;box-shadow:inset 0 0 0 3px #fff}
+.fc{aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.55)}
+.fc img{width:76%;height:76%;object-fit:contain;opacity:.92}
+.fc .snow{position:absolute;inset:-3px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 40% 35%,#fff 0 45%,#e4eef9 75%);box-shadow:0 3px 0 #c9d8ea}
+.fc .crime{position:absolute;inset:18%;border-radius:50%;border:3px dashed var(--acc);display:grid;place-items:center;font:400 12px Jua;color:var(--acc);background:rgba(255,255,255,.7)}
+.fc .st{position:absolute;bottom:-4px;left:50%;width:22px;height:8px;margin-left:-11px;background:#a5723f;border-radius:4px 4px 0 0}
+.fpk button,.picks button:has(.tag){display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px}.fpk .av,.picks button:has(.tag) .av{width:46px;height:46px}.fpi{width:34px;height:30px;object-fit:contain}
+.picks button.out{opacity:.35;text-decoration:line-through}
+.tag{background:#fff3c4;border:2px solid #e3b93f;border-radius:8px;padding:0 8px;font-size:17px}
+.tmap{width:100%;display:block;background:#f3ead4;border-radius:14px;margin-bottom:8px}
+.tmap line{stroke:#c9a36a;stroke-width:7;stroke-linecap:round}.tmap rect{fill:#fff;stroke:#c9a36a;stroke-width:2}.tmap text{text-anchor:middle;font:13px Jua;fill:#5a4630}
+.tmap circle{fill:#6aa86a;stroke:#fff;stroke-width:3}.tmap .cr circle{fill:var(--acc)}.tmap .pn{font-size:14px;fill:#2a2420;paint-order:stroke;stroke:#f3ead4;stroke-width:4}.tmap .x{fill:#fff;font-size:20px}
+.cipher{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.eq{display:flex;align-items:center;justify-content:center;gap:4px;background:#fff;border-radius:12px;padding:6px;font:400 22px Jua}
+.gi{position:relative;width:44px;height:44px}.gi img{width:100%;height:100%;object-fit:contain}.gi sub{position:absolute;right:-4px;bottom:-4px;background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:0 6px}
+.eq .ans{min-width:34px;text-align:center;color:var(--acc)}
+</style>
+<header class="top">
+ <div class="bar"><h1><img src="img/p_notebook.webp" alt="">경찰서 사건 수첩</h1><span class="rk" id="rank"></span><span class="streak" id="streak">연속 0일</span></div>
+ <div class="types"><span>거짓말쟁이</span><span>몽타주</span><span>도착 순서</span><span>금고 비밀번호</span><span>알리바이 표</span><span>발자국 추적</span><span>시간표 추리</span><span>그림 암호</span></div>
+ <div class="tabs"><button id="tDaily" class="on">오늘의 사건</button><button id="tList">사건 목록</button></div>
+</header>
+
+<style>
+main{max-width:560px;margin:0 auto;background:var(--paper);min-height:70vh;padding:16px 14px 120px;border-radius:0 0 18px 18px}
+.case{background:#fff;border:2px dashed #e3d4b6;border-radius:16px;padding:12px 14px}
+.kind{display:inline-block;font-family:Jua;font-size:13px;color:#fff;background:var(--acc);padding:1px 10px;border-radius:99px}
+.case h2{margin:6px 0 2px;font:400 21px/1.2 Jua,sans-serif}
+.case p{margin:0;color:var(--mute);font-size:14px}
+.rule{margin-top:8px;background:#fff1d6;border-radius:10px;padding:8px 10px;font-size:15px}
+.rule b{color:var(--acc)}
+.area{margin-top:14px;display:grid;gap:10px}
+.clues{background:#f6f9ff;border-radius:14px;padding:8px 12px;display:grid;gap:4px}
+.clues h3{margin:0;font:400 16px Jua,sans-serif;color:#3b5b9a}
+.clue{display:flex;gap:8px;font-size:15px;line-height:1.4}
+.clue i{font-style:normal;font-family:Jua;color:#3b5b9a;flex:none}
+.clue.mine{color:#9a5a20}.clue.mine i{color:#9a5a20}
+.card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border:3px solid #efe4cf;border-radius:18px;padding:6px 10px;text-align:left;width:100%;transition:transform .15s,border-color .15s}
+.card.sel{border-color:var(--acc);transform:scale(1.015);box-shadow:0 5px 0 #f6c7bd}
+.card.out{opacity:.35}
+.av{position:relative;display:block;aspect-ratio:1}.chi{width:100%;height:100%;object-fit:contain;display:block}.ac{position:absolute;transform:translate(-50%,-50%);pointer-events:none}.ac.hat{transform:translate(-50%,-88%)}.ac.sc{transform:translate(-50%,-35%)}
+.card .av{width:64px;height:64px}
+.nm{font-family:Jua;font-size:16px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bub{position:relative;background:#f3f7ff;border-radius:12px;padding:6px 10px;margin-top:4px;font-size:15px;line-height:1.35}
+.chip{font-size:12px;padding:1px 8px;border-radius:99px;background:#eee;color:#555;display:inline-flex;align-items:center;min-height:22px}
+.chip.lie{background:#ffe0da;color:#b8321f}.chip.tru{background:#dcf3e4;color:#1d7a45}.chip.sure{background:#1d7a45;color:#fff}
+.mark{margin-left:auto;font-size:12px;background:#f2ece0;color:var(--mute);border-radius:99px;padding:0 10px;min-height:32px}
+.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.lineup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sus{position:relative;background:#fff;border:3px solid #efe4cf;border-radius:16px;padding:4px 4px 6px;text-align:center;font-family:Jua;font-size:14px}
+.sus .av{width:88px;height:88px;margin:0 auto}
+.sus.sel{border-color:var(--acc);box-shadow:0 5px 0 #f6c7bd}
+.sus.out{opacity:.3}
+.sus .x{position:absolute;right:4px;top:4px;width:34px;height:34px;border-radius:50%;background:#f2ece0;font-size:13px;color:var(--mute)}
+.rows{display:grid;gap:6px}
+.slot{display:grid;grid-template-columns:44px 52px minmax(0,1fr);align-items:center;gap:8px;background:#fff;border:3px solid #efe4cf;border-radius:14px;padding:4px 10px;text-align:left;font-family:Jua;font-size:17px;width:100%}
+.slot b{font-weight:400;color:var(--acc);font-size:15px}
+.slot .av{width:52px;height:52px}
+.slot.sel{border-color:var(--acc)}.slot.lock{background:#eef8ea;border-color:#cfe8c4}
+.safe{display:block;width:120px;height:110px;margin:0 auto}
+.gs{display:flex;gap:4px;flex:none}.gs u{text-decoration:none;display:grid;place-items:center;width:24px;height:28px;border-radius:6px;background:#2f3545;color:#fff;font-family:Jua}
+.dials{display:flex;justify-content:center;gap:10px}
+.dial{display:grid;gap:4px;justify-items:center}
+.dial button{width:54px;min-height:40px;border-radius:12px;background:#f2ece0;font-family:Jua;font-size:18px}
+.dial b{display:grid;place-items:center;width:54px;height:64px;border-radius:12px;background:#2f3545;color:#ffe27a;font:400 36px Jua,sans-serif}
+.dial.lock b{background:#1d7a45;color:#fff}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px;background:#fff;border-radius:12px;overflow:hidden}
+.tbl th,.tbl td{border:1px solid #efe4cf;padding:4px;text-align:center}
+.tbl th{font-family:Jua;font-weight:400;background:#fff6e6}
+.tbl td button{width:100%;min-height:40px;font-family:Jua;font-size:20px;background:none}
+.tbl td.o button{color:#1d7a45}.tbl td.x button{color:#c9bfa6}.tbl td.fix{background:#eef8ea}
+.picks{display:flex;gap:6px;flex-wrap:wrap}
+.picks button{flex:1;min-height:48px;border-radius:12px;background:#fff;border:3px solid #efe4cf;font-family:Jua;font-size:16px}
+.picks button.sel{border-color:var(--acc);background:#fff1ee}
+.tools{display:flex;gap:8px;margin-top:12px}
+.tools button{flex:1;min-height:52px;border-radius:12px;background:#f2ece0;font-family:Jua;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}.ti{width:28px;height:28px;object-fit:contain}
+.note{font-size:12px;color:var(--mute);margin-top:8px;text-align:center}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(29,70,52,.95) 30%)}
+.dock button{display:block;width:100%;max-width:532px;margin:0 auto;min-height:56px;border-radius:16px;background:var(--acc);color:#fff;font-family:Jua;font-size:19px;box-shadow:0 5px 0 #a8321f}
+.dock button:disabled{background:#9c9388;box-shadow:0 5px 0 #6f675d}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-90px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-family:Jua;transition:transform .3s;z-index:9;white-space:nowrap}
+.toast.on{transform:translate(-50%,0)}
+#list .lh{font:400 24px/1.1 Jua,sans-serif;margin:2px 0 4px}
+.prog{margin:0;color:var(--mute)}
+.cont{display:block;width:100%;min-height:56px;border-radius:16px;margin:12px 0;font-family:Jua;font-size:19px;background:var(--acc);color:#fff;box-shadow:0 5px 0 #a8321f}
+.pg{display:flex;justify-content:space-between;align-items:center;font-family:Jua;margin-bottom:8px}
+.pg button{min-height:44px;padding:0 14px;border-radius:12px;background:#f2ece0;font-family:Jua}
+.pg button:disabled{opacity:.35}
+.lg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lt{aspect-ratio:1;border-radius:14px;background:#fff;border:2px solid #efe4cf;font-family:Jua;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.lt small{font-size:9px;color:#e0a020;letter-spacing:1px}
+.lt em{font-style:normal;font-size:9px;color:var(--mute)}
+.lt.clr{background:#eef8ea;border-color:#cfe8c4}
+.lt.cur{background:var(--acc);border-color:var(--acc);color:#fff;animation:bl 1s infinite alternate}.lt.cur em{color:#fff}
+@keyframes bl{to{box-shadow:0 0 0 5px #f6c7bd}}
+.lt.lock{opacity:.35}
+</style>
+<main>
+ <section id="list" hidden><h2 class="lh">사건 목록</h2><p class="prog" id="prog"></p><button class="cont" id="cont"></button><div class="pg"><button id="pp">이전</button><span id="pgt"></span><button id="pn">다음</button></div><div class="lg" id="lg"></div><p class="note">다섯 가지 유형이 번갈아 나오고, 뒤로 갈수록 어려워져요. 실수 없이, 힌트 없이 풀면 별 3개예요.</p></section>
+ <div id="caseview">
+  <section class="case"><span class="kind" id="kind"></span><h2 id="title"></h2><p id="sub"></p><div class="rule" id="rule"></div></section>
+  <div class="area" id="area"></div>
+  <div class="tools"><button id="hint"><img class="ti" src="img/ui_hint.webp" alt="">광고 보고 힌트</button><button id="howto"><img class="ti" src="img/p_magnifier.webp" alt="">푸는 요령</button></div>
+  <p class="note">시제품: 힌트 버튼은 광고 없이 바로 힌트를 줘요.</p>
+ </div>
+</main>
+<div class="dock" id="dock"><button id="go" disabled></button></div>
+<div class="toast" id="toast"></div>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(20,30,25,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
+.modal.on{display:flex}
+.sheet{background:var(--paper);border-radius:22px;max-width:420px;width:100%;max-height:90vh;overflow:auto;padding:20px 18px;text-align:center;animation:pop .35s}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.sheet h2{margin:0;font:400 28px Jua,sans-serif;color:var(--acc)}
+.sheet p{margin:6px 0 12px}
+.sheet .st{font-size:28px;color:#f0b020;letter-spacing:4px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:6px;margin-bottom:12px}
+.res div{background:#fff;border-radius:12px;padding:4px;font-size:12px}.res .av{width:54px;height:54px;margin:0 auto}
+.sheet button{width:100%;min-height:50px;border-radius:14px;font-family:Jua;font-size:18px;margin-top:8px;background:var(--bg);color:#fff}
+.sheet button.alt{background:#f2ece0;color:var(--ink)}
+.sheet ol{text-align:left;padding-left:20px;margin:8px 0}
+</style>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// ---------- 공통: 그림·말 ----------
+const AN=[{n:'토끼',c:'#fbf7f4'},{n:'너구리',c:'#9aa0a8'},{n:'여우',c:'#f28a3a'},{n:'곰',c:'#9b6a45'},{n:'고양이',c:'#f7c85a'},{n:'판다',c:'#fdfdfd'}];
+const HC=['', '#e0453a','#3b6fd8'],HN=['','빨간','파란'],SCC=['','#3fae6a','#f2c230'],SN=['','초록','노란'];
+const CH=['rabbit','raccoon','fox','bear','cat','panda'];
+// [얼굴 가운데 x, 이마 y, 눈 y, 목 y, 얼굴 폭, 그림 가로세로비] (캐릭터 그림 기준 비율)
+const HD=[[.47,.27,.41,.55,.62,.613],[.46,.16,.38,.56,.74,.7],[.46,.18,.39,.56,.72,.65],[.5,.08,.30,.48,.8,.607],[.42,.14,.34,.53,.62,.7],[.5,.1,.33,.51,.78,.627]];
+function art(k,a={}){
+ const[cx,top,ey,nk,hw,as]=HD[k],X=f=>(50+(f-.5)*as*100).toFixed(1),Wd=f=>(f*as*100).toFixed(1);
+ let o=`<span class="av"><img class="chi" src="img/ch_${CH[k]}.webp" alt="">`;
+ if(a.sc)o+=`<img class="ac sc" src="img/p_scarf_${a.sc===1?'green':'yellow'}.webp" alt="" style="left:${X(cx)}%;top:${(nk*100).toFixed(1)}%;width:${Wd(hw*.6)}%">`;
+ if(a.gl)o+=`<img class="ac" src="img/p_glasses.webp" alt="" style="left:${X(cx)}%;top:${(ey*100).toFixed(1)}%;width:${Wd(hw*.86)}%">`;
+ if(a.hat)o+=`<img class="ac hat" src="img/p_hat_${a.hat===1?'red':'blue'}.webp" alt="" style="left:${X(cx)}%;top:${((top+.03)*100).toFixed(1)}%;width:${Wd(hw*.9)}%">`;
+ return o+'</span>'}
+const bat=s=>{const c=s.charCodeAt(s.length-1)-44032;return c>=0&&c%28!==0};
+const eun=s=>s+(bat(s)?'은':'는'),eul=s=>s+(bat(s)?'을':'를'),wa=s=>s+(bat(s)?'과':'와'),iya=s=>s+(bat(s)?'이야':'야'),ida=s=>s+(bat(s)?'이었어요':'였어요'),yo=s=>s+(bat(s)?'이에요':'예요');
+const CASES=['빵집의 꿀단지가 사라졌어요','우체통의 편지가 몽땅 젖었어요','시장 수박이 반쪽만 남았어요','촌장님 모자가 연못에 빠졌어요','도서관 그림책에 낙서가 생겼어요','축제 풍선이 전부 터졌어요','당근밭이 밤새 파헤쳐졌어요','이장님 안경이 감쪽같이 없어졌어요','학교 종이 밤새 울렸어요','빨랫줄 양말이 한 짝씩 사라졌어요'];
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuf=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const perms=a=>a.length<2?[a.slice()]:a.flatMap((x,i)=>perms(a.filter((_,j)=>j!==i)).map(p=>[x,...p]));
+// 단서 묶음에서 군더더기 빼기 (답이 하나로 남는 한)
+function minimize(cl,count){for(let i=cl.length-1;i>=0;i--){const t=cl.filter((_,j)=>j!==i);if(count(t)===1)cl=t}return cl}
+
+// ---------- 1. 거짓말쟁이 ----------
+function truth(s,c,S){return s.t==='is'?c===s.a:s.t==='not'?c!==s.a:s.t==='liar'?S.has(s.a):s.t==='truth'?!S.has(s.a):c===s.a||c===s.b}
+function subsets(n,L){const r=[];for(let m=0;m<1<<n;m++){let k=0,x=m;while(x){k+=x&1;x>>=1}if(k===L){const s=new Set();for(let i=0;i<n;i++)if(m>>i&1)s.add(i);r.push(s)}}return r}
+const LIAR={name:'거짓말쟁이',
+ gen(r,lv){const n=lv<=10?4:lv<=60?5:6,L=lv<=30?1:2,subs=subsets(n,L);
+  for(;;){const ids=shuf([0,1,2,3,4,5],r).slice(0,n),c=r()*n|0,S=subs[r()*subs.length|0],st=[];
+   for(let i=0;i<n;i++){const want=!S.has(i);let s;for(let k=0;k<60;k++){const t=['is','not','not','liar','truth','either'][r()*6|0],a=r()*n|0,b=r()*n|0;
+    if((t==='liar'||t==='truth')&&a===i)continue;if(t==='either'&&a===b)continue;const x={t,a,b};if(truth(x,c,S)===want){s=x;break}}if(!s)break;st.push(s)}
+   if(st.length<n)continue;let cnt=0;for(let cc=0;cc<n&&cnt<2;cc++)for(const SS of subs){if(st.every((s,i)=>truth(s,cc,SS)===!SS.has(i)))cnt++;if(cnt>1)break}
+   if(cnt===1)return{ids,c,S,st,n,L,sel:-1,marks:Array(n).fill(0),sure:[]}}},
+ say(P,s,i){const N=k=>AN[P.ids[k]].n;
+  if(s.t==='is')return s.a===i?'범인은 바로 나야!':`범인은 ${iya(N(s.a))}.`;
+  if(s.t==='not')return s.a===i?'나는 범인이 아니야.':`${eun(N(s.a))} 범인이 아니야.`;
+  if(s.t==='liar')return `${eun(N(s.a))} 거짓말을 하고 있어.`;
+  if(s.t==='truth')return `${eun(N(s.a))} 진실을 말하고 있어.`;
+  return `범인은 ${N(s.a)} 아니면 ${iya(N(s.b))}.`},
+ rule:P=>`용의자 ${P.n}명 중 <b>범인은 1명</b>, <b>거짓말쟁이는 ${P.L}명</b>이에요. 거짓말쟁이는 늘 거짓만, 나머지는 늘 진실만 말해요.`,
+ render(P){return P.ids.map((k,i)=>{const m=P.sure.includes(i)?'<span class="chip sure">진실 확정</span>':P.marks[i]===1?'<span class="chip lie">거짓?</span>':P.marks[i]===2?'<span class="chip tru">진실?</span>':'';
+  return `<button class="card${P.sel===i?' sel':''}" data-i="${i}">${art(k)}<div><div class="nm">${AN[k].n} ${m}<span class="mark" data-m="${i}">메모</span></div><div class="bub">${this.say(P,P.st[i],i)}</div></div></button>`}).join('')},
+ click(P,e){const m=e.target.closest('[data-m]');if(m){const i=+m.dataset.m;if(!P.sure.includes(i))P.marks[i]=(P.marks[i]+1)%3;return true}
+  const c=e.target.closest('.card');if(c){P.sel=+c.dataset.i;return true}},
+ label:P=>P.sel<0?'범인을 골라 주세요':`${eul(AN[P.ids[P.sel]].n)} 범인으로 지목하기`,
+ ready:P=>P.sel>=0,
+ check(P){if(P.sel===P.c)return true;return `${eun(AN[P.ids[P.sel]].n)} 범인이 아니에요!`},
+ hint(P){const c=[...Array(P.n).keys()].filter(i=>!P.S.has(i)&&!P.sure.includes(i));if(!c.length)return'더 줄 힌트가 없어요';const i=c[Math.random()*c.length|0];P.sure.push(i);P.marks[i]=2;return `${eun(AN[P.ids[i]].n)} 진실을 말하고 있어요`},
+ result:P=>`<p>범인은 <b>${ida(AN[P.ids[P.c]].n)}</b></p><div class="res">${P.ids.map((k,i)=>`<div>${art(k)}${AN[k].n}<br><span class="chip ${P.S.has(i)?'lie':'tru'}">${P.S.has(i)?'거짓말쟁이':'진실'}</span></div>`).join('')}</div>`,
+ how:['거짓말쟁이는 늘 거짓만, 나머지는 늘 진실만 말해요.','"만약 토끼가 거짓말쟁이라면…" 하고 하나씩 가정해 보세요.','앞뒤가 맞는 경우는 딱 하나뿐이에요.']};
+
+// ---------- 2. 몽타주 ----------
+const MONT={name:'몽타주',
+ gen(r,lv){const m=lv<=20?6:8;
+  for(let tries=0;;tries++){const seen=new Set(),L=[];
+   while(L.length<m){const s={k:r()*6|0,hat:r()*3|0,gl:r()*2|0,sc:r()*3|0},key=JSON.stringify(s);if(!seen.has(key)){seen.add(key);L.push(s)}}
+   const c=r()*m|0,C=L[c],pool=[];
+   pool.push({f:s=>s.k===C.k,t:`${ida(AN[C.k].n)}`});
+   shuf([...new Set(L.map(s=>s.k))].filter(k=>k!==C.k),r).slice(0,1).forEach(k=>pool.push({f:s=>s.k!==k,t:`${eun(AN[k].n)} 아니었어요`}));
+   if(C.hat){pool.push({f:s=>s.hat>0,t:'모자를 쓰고 있었어요'},{f:s=>s.hat===C.hat,t:`${HN[C.hat]} 모자였어요`},{f:s=>s.hat!==3-C.hat,t:`${HN[3-C.hat]} 모자는 아니었어요`})}else pool.push({f:s=>!s.hat,t:'모자는 안 썼어요'});
+   pool.push(C.gl?{f:s=>s.gl,t:'안경을 썼어요'}:{f:s=>!s.gl,t:'안경은 안 썼어요'});
+   if(C.sc){pool.push({f:s=>s.sc>0,t:'목도리를 하고 있었어요'},{f:s=>s.sc===C.sc,t:`${SN[C.sc]} 목도리였어요`},{f:s=>s.sc!==3-C.sc,t:`${SN[3-C.sc]} 목도리는 아니었어요`})}else pool.push({f:s=>!s.sc,t:'목도리는 안 했어요'});
+   shuf(pool,r);let cl=[],left=L.map((_,i)=>i);
+   for(const p of pool){if(left.length===1)break;const nl=left.filter(i=>p.f(L[i]));if(nl.length<left.length){cl.push(p);left=nl}}
+   if(left.length!==1)continue;
+   cl=minimize(cl,t=>L.filter(s=>t.every(p=>p.f(s))).length);
+   if(cl.length<(lv<=20?2:3)&&tries<40)continue;
+   return{L,c,cl:shuf(cl,r),sel:-1,out:[],fixed:[]}}},
+ rule:P=>`목격자 증언에 <b>모두 들어맞는 용의자 1명</b>을 찾아요. 오른쪽 위 X로 아닌 용의자를 지워 가며 풀어 보세요.`,
+ render(P){return `<div class="clues"><h3>목격자 증언</h3>${P.cl.map((p,i)=>`<div class="clue"><i>${i+1}.</i>"${p.t}"</div>`).join('')}</div><div class="lineup">${P.L.map((s,i)=>`<div class="sus${P.sel===i?' sel':''}${P.out.includes(i)?' out':''}" data-i="${i}">${art(s.k,s)}${i+1}번 ${AN[s.k].n}<button class="x" data-x="${i}" aria-label="${i+1}번 지우기">X</button></div>`).join('')}</div>`},
+ click(P,e){const x=e.target.closest('[data-x]');if(x){const i=+x.dataset.x;if(P.fixed.includes(i))return true;P.out=P.out.includes(i)?P.out.filter(v=>v!==i):[...P.out,i];if(P.sel===i)P.sel=-1;return true}
+  const s=e.target.closest('.sus');if(s){P.sel=+s.dataset.i;return true}},
+ label:P=>P.sel<0?'범인을 골라 주세요':`${P.sel+1}번 ${eul(AN[P.L[P.sel].k].n)} 범인으로 지목하기`,
+ ready:P=>P.sel>=0,
+ check(P){if(P.sel===P.c)return true;const bad=P.cl.findIndex(p=>!p.f(P.L[P.sel]));return `${bad+1}번 증언과 안 맞아요!`},
+ hint(P){const c=P.L.map((_,i)=>i).filter(i=>i!==P.c&&!P.out.includes(i));if(!c.length)return'더 지울 용의자가 없어요';const i=c[Math.random()*c.length|0];P.out.push(i);P.fixed.push(i);if(P.sel===i)P.sel=-1;return `${i+1}번은 범인이 아니에요`},
+ result:P=>{const s=P.L[P.c];return `<p>증언에 모두 맞는 건 <b>${P.c+1}번 ${AN[s.k].n}</b>뿐이었어요</p><div class="res"><div>${art(s.k,s)}${P.c+1}번 ${AN[s.k].n}</div></div>`},
+ how:['증언을 하나씩 읽으며 안 맞는 용의자를 X로 지워요.','"○○는 아니었어요"처럼 아닌 것을 말하는 증언도 있어요.','끝까지 남는 한 명이 범인이에요.']};
+
+// ---------- 3. 도착 순서 ----------
+function oClues(ids,o,r){const N=k=>AN[k].n,pos={};o.forEach((k,i)=>pos[k]=i);const n=o.length,pool=[];
+ for(const a of ids)for(const b of ids){if(a===b)continue;
+  if(pos[a]<pos[b])pool.push({f:p=>p.indexOf(a)<p.indexOf(b),t:`${eun(N(a))} ${N(b)}보다 먼저 왔어요`});
+  if(pos[b]===pos[a]+1)pool.push({f:p=>p.indexOf(b)===p.indexOf(a)+1,t:`${eun(N(b))} ${N(a)} 바로 다음에 왔어요`});
+  if(a<b&&Math.abs(pos[a]-pos[b])===2)pool.push({f:p=>Math.abs(p.indexOf(a)-p.indexOf(b))===2,t:`${wa(N(a))} ${N(b)} 사이에 딱 한 명이 있어요`})}
+ for(const a of ids){if(pos[a]===0)pool.push({f:p=>p[0]===a,t:`${eun(N(a))} 첫 번째로 왔어요`});else pool.push({f:p=>p[0]!==a,t:`${eun(N(a))} 첫 번째가 아니에요`});
+  if(pos[a]===n-1)pool.push({f:p=>p[n-1]===a,t:`${eun(N(a))} 꼴찌로 왔어요`});else pool.push({f:p=>p[n-1]!==a,t:`${eun(N(a))} 꼴찌가 아니에요`})}
+ return shuf(pool,r)}
+const ORDER={name:'도착 순서',
+ gen(r,lv){const n=lv<=20?4:lv<=60?5:6;
+  for(;;){const ids=shuf([0,1,2,3,4,5],r).slice(0,n),o=shuf(ids.slice(),r),all=perms(ids),pool=oClues(ids,o,r);let cl=[],left=all;
+   for(const p of pool){if(left.length===1)break;const nl=left.filter(p.f);if(nl.length<left.length){cl.push(p);left=nl}}
+   cl=minimize(cl,t=>all.filter(p=>t.every(c=>c.f(p))).length);
+   let cur=shuf(ids.slice(),r);if(cur.join()===o.join())cur.reverse();
+   return{ids,o,cl:shuf(cl,r),cur,sel:-1,lock:[]}}},
+ rule:P=>`사건 현장에 <b>${P.ids.length}명</b>이 차례로 도착했어요. 단서를 보고 <b>도착한 순서</b>대로 줄 세워요. 두 칸을 차례로 누르면 자리가 바뀌어요.`,
+ render(P){return `<div class="clues"><h3>단서</h3>${P.cl.map((p,i)=>`<div class="clue"><i>${i+1}.</i>${p.t}</div>`).join('')}</div><div class="rows">${P.cur.map((k,i)=>`<button class="slot${P.sel===i?' sel':''}${P.lock.includes(i)?' lock':''}" data-i="${i}"><b>${i+1}번째</b>${art(k)}${AN[k].n}${P.lock.includes(i)?' · 확정':''}</button>`).join('')}</div>`},
+ click(P,e){const s=e.target.closest('.slot');if(!s)return;const i=+s.dataset.i;if(P.lock.includes(i))return true;
+  if(P.sel<0){P.sel=i}else if(P.sel===i){P.sel=-1}else{[P.cur[P.sel],P.cur[i]]=[P.cur[i],P.cur[P.sel]];P.sel=-1}return true},
+ label:()=>'이 순서로 제출하기',ready:()=>true,
+ check(P){if(P.cur.join()===P.o.join())return true;const ok=P.cur.filter((k,i)=>k===P.o[i]).length;return `${ok}명만 제자리예요`},
+ hint(P){const w=P.cur.map((k,i)=>i).filter(i=>P.cur[i]!==P.o[i]);if(!w.length)return'벌써 다 맞았어요';const i=w[0],j=P.cur.indexOf(P.o[i]);[P.cur[i],P.cur[j]]=[P.cur[j],P.cur[i]];P.lock.push(i);P.sel=-1;return `${i+1}번째는 ${yo(AN[P.o[i]].n)}`},
+ result:P=>`<p>도착 순서</p><div class="res">${P.o.map((k,i)=>`<div>${art(k)}${i+1}. ${AN[k].n}</div>`).join('')}</div>`,
+ how:['"첫 번째", "꼴찌"처럼 자리가 딱 정해지는 단서부터 봐요.','"바로 다음"은 두 명이 붙어 있다는 뜻이에요.','틀리면 몇 명이 제자리인지 알려 줘요.']};
+
+// ---------- 4. 금고 비밀번호 ----------
+const fb=(c,g)=>{let a=0,b=0;g.forEach((d,i)=>{if(c[i]===d)a++;else if(c.includes(d))b++});return[a,b]};
+const codes=d=>{const out=[];const rec=p=>{if(p.length===d){out.push(p);return}for(let x=0;x<10;x++)if(!p.includes(x))rec([...p,x])};rec([]);return out};
+const fbText=([a,b])=>!a&&!b?'아무 숫자도 없어요':[a?`${a}개는 숫자도 자리도 맞아요`:'',b?`${b}개는 숫자만 맞고 자리가 틀려요`:''].filter(Boolean).join(', ');
+const LOCK={name:'금고 비밀번호',
+ gen(r,lv){const d=lv<=30?3:4,all=codes(d),max=d===3?6:7;
+  for(;;){const code=all[r()*all.length|0];let left=all,cl=[];
+   for(let k=0;k<60&&left.length>1;k++){const g=all[r()*all.length|0];if(g.join()===code.join())continue;const f=fb(code,g),nl=left.filter(c=>fb(c,g).join()===f.join());if(nl.length<left.length){cl.push({g,f});left=nl}}
+   if(left.length!==1)continue;
+   cl=minimize(cl,t=>all.filter(c=>t.every(x=>fb(c,x.g).join()===x.f.join())).length);
+   if(cl.length>max||cl.length<3)continue;
+   return{d,code,cl:shuf(cl,r),cur:Array(d).fill(0),lock:[],tries:[]}}},
+ rule:P=>`범인이 숨긴 <b>${P.d}자리 금고 비밀번호</b>를 풀어요. 비밀번호에 <b>같은 숫자는 두 번 안 나와요</b>.`,
+ render(P){const row=(x,mine)=>`<div class="clue${mine?' mine':''}"><span class="gs">${x.g.map(v=>`<u>${v}</u>`).join('')}</span>${fbText(x.f)}</div>`;
+  return `<svg class="safe" viewBox="0 0 120 110" aria-hidden="true"><rect x="10" y="8" width="100" height="92" rx="10" fill="#5b6478"/><rect x="18" y="16" width="84" height="76" rx="6" fill="#717b92"/><circle cx="60" cy="54" r="22" fill="#2f3545"/><circle cx="60" cy="54" r="14" fill="#c9cfdc"/><path d="M60 40 V48" stroke="#2f3545" stroke-width="4"/><rect x="92" y="44" width="8" height="20" rx="3" fill="#ffd25a"/><rect x="20" y="100" width="14" height="6" fill="#3b4252"/><rect x="86" y="100" width="14" height="6" fill="#3b4252"/></svg>
+  <div class="clues"><h3>범인의 메모</h3>${P.cl.map(x=>row(x)).join('')}${P.tries.map(x=>row(x,1)).join('')}</div>
+  <div class="dials">${P.cur.map((v,i)=>`<div class="dial${P.lock.includes(i)?' lock':''}"><button data-u="${i}" aria-label="올리기">▲</button><b>${v}</b><button data-dn="${i}" aria-label="내리기">▼</button></div>`).join('')}</div>`},
+ click(P,e){const u=e.target.closest('[data-u]'),d=e.target.closest('[data-dn]');const b=u||d;if(!b)return;const i=+(u?u.dataset.u:d.dataset.dn);if(P.lock.includes(i))return true;P.cur[i]=(P.cur[i]+(u?1:9))%10;return true},
+ label:P=>`${P.cur.join(' ')}  금고 열기`,ready:()=>true,
+ check(P){if(P.cur.join()===P.code.join())return true;if(new Set(P.cur).size<P.d)return'같은 숫자는 두 번 안 나와요';const f=fb(P.code,P.cur);P.tries.push({g:P.cur.slice(),f});return'안 열려요! 메모 아래에 결과를 적어 뒀어요'},
+ hint(P){const w=P.code.map((_,i)=>i).filter(i=>!P.lock.includes(i));if(!w.length)return'더 줄 힌트가 없어요';const i=w[0];P.cur[i]=P.code[i];P.lock.push(i);return `${i+1}번째 자리를 맞춰 뒀어요`},
+ result:P=>`<p>비밀번호 <b>${P.code.join(' ')}</b> 정답! 금고 안에서 사라진 물건을 찾았어요!</p>`,
+ how:['"아무 숫자도 없어요" 메모부터 보고 쓸 수 없는 숫자를 지워요.','"자리도 맞아요"와 "자리가 틀려요"를 비교해 자리를 좁혀요.','틀리게 열어 보면 그 결과도 메모에 추가돼요.']};
+
+// ---------- 5. 알리바이 표 ----------
+const PL=['빵집','도서관','연못','시장'],FD=['우유','쿠키','당근','사과'];
+const ALIBI={name:'알리바이 표',
+ gen(r,lv){const m=lv<=40?3:4;
+  for(;;){const ids=shuf([0,1,2,3,4,5],r).slice(0,m),pa=shuf([...Array(m).keys()],r),pf=shuf([...Array(m).keys()],r),cp=r()*m|0,culp=pa.indexOf(cp);
+   const N=i=>AN[ids[i]].n,pool=[];
+   for(let a=0;a<m;a++)for(let p=0;p<m;p++){if(pa[a]===p){if(!(a===culp))pool.push({f:(A,F)=>A[a]===p,t:`${eun(N(a))} ${PL[p]}에 있었어요`})}else pool.push({f:(A,F)=>A[a]!==p,t:`${eun(N(a))} ${PL[p]}에 없었어요`})}
+   for(let a=0;a<m;a++)for(let f=0;f<m;f++){if(pf[a]===f)pool.push({f:(A,F)=>F[a]===f,t:`${eun(N(a))} ${eul(FD[f])} 먹었어요`});else pool.push({f:(A,F)=>F[a]!==f,t:`${eun(N(a))} ${eul(FD[f])} 안 먹었어요`})}
+   for(let p=0;p<m;p++)for(let f=0;f<m;f++){const a=pa.indexOf(p);if(pf[a]===f)pool.push({f:(A,F)=>F[A.indexOf(p)]===f,t:`${PL[p]}에 있던 동물은 ${eul(FD[f])} 먹었어요`});else pool.push({f:(A,F)=>F[A.indexOf(p)]!==f,t:`${PL[p]}에 있던 동물은 ${eul(FD[f])} 안 먹었어요`})}
+   const P1=perms([...Array(m).keys()]),W=[];for(const A of P1)for(const F of P1)W.push([A,F]);
+   shuf(pool,r);let cl=[],left=W;
+   for(const c of pool){if(left.length===1)break;const nl=left.filter(([A,F])=>c.f(A,F));if(nl.length<left.length){cl.push(c);left=nl}}
+   if(left.length!==1)continue;
+   cl=minimize(cl,t=>W.filter(([A,F])=>t.every(c=>c.f(A,F))).length);
+   return{m,ids,pa,pf,cp,culp,cl:shuf(cl,r),g:Array.from({length:m},()=>Array(m).fill(0)),h:Array.from({length:m},()=>Array(m).fill(0)),fix:[],sel:-1}}},
+ rule:P=>`사건은 <b>${PL[P.cp]}</b>에서 일어났어요. 그때 <b>${PL[P.cp]}에 있던 동물</b>이 범인이에요. 동물마다 있던 곳도, 먹은 간식도 모두 달라요.`,
+ render(P){const N=i=>AN[P.ids[i]].n,sym=v=>v===1?'O':v===2?'X':'';
+  const tb=(cols,arr,key)=>`<div class="tbl"><table><tr><th></th>${cols.slice(0,P.m).map(c=>`<th>${c}</th>`).join('')}</tr>${P.ids.map((k,a)=>`<tr><th>${N(a)}</th>${cols.slice(0,P.m).map((_,j)=>{const v=arr[a][j],fx=key==='g'&&P.fix.includes(a);return`<td class="${v===1?'o':v===2?'x':''}${fx?' fix':''}"><button data-t="${key}" data-a="${a}" data-j="${j}" aria-label="${N(a)} ${cols[j]}">${sym(v)}</button></td>`}).join('')}</tr>`).join('')}</table></div>`;
+  return `<div class="clues"><h3>단서</h3>${P.cl.map((c,i)=>`<div class="clue"><i>${i+1}.</i>${c.t}</div>`).join('')}</div>${tb(PL,P.g,'g')}${tb(FD,P.h,'h')}<p class="note" style="margin:0">칸을 누를 때마다 빈칸 → O → X 로 바뀌어요. 다 풀었으면 아래에서 범인을 골라요.</p><div class="picks">${P.ids.map((k,a)=>`<button data-p="${a}" class="${P.sel===a?'sel':''}">${N(a)}</button>`).join('')}</div>`},
+ click(P,e){const t=e.target.closest('[data-t]');if(t){const a=+t.dataset.a,j=+t.dataset.j,arr=P[t.dataset.t];if(t.dataset.t==='g'&&P.fix.includes(a))return true;arr[a][j]=(arr[a][j]+1)%3;return true}
+  const p=e.target.closest('[data-p]');if(p){P.sel=+p.dataset.p;return true}},
+ label:P=>P.sel<0?'범인을 골라 주세요':`${eul(AN[P.ids[P.sel]].n)} 범인으로 지목하기`,
+ ready:P=>P.sel>=0,
+ check(P){if(P.sel===P.culp)return true;return `${eun(AN[P.ids[P.sel]].n)} ${PL[P.cp]}에 없었어요!`},
+ hint(P){const c=[...Array(P.m).keys()].filter(a=>a!==P.culp&&!P.fix.includes(a));if(!c.length)return'더 줄 힌트가 없어요';const a=c[0];P.fix.push(a);P.g[a]=P.g[a].map((_,j)=>j===P.pa[a]?1:2);return `${eun(AN[P.ids[a]].n)} ${PL[P.pa[a]]}에 있었어요`},
+ result:P=>`<p>${PL[P.cp]}에 있던 <b>${ida(AN[P.ids[P.culp]].n)}</b></p><div class="res">${P.ids.map((k,a)=>`<div>${art(k)}${AN[k].n}<br>${PL[P.pa[a]]} · ${FD[P.pf[a]]}</div>`).join('')}</div>`,
+ how:['"있었어요" 단서를 찾으면 그 줄의 나머지 칸은 모두 X예요.','"○○에 있던 동물은 …" 단서로 두 표를 이어서 생각해요.','한 줄에 X가 하나만 비면 그 칸이 O예요.']};
+
+// ---------- 발자국 추적 ----------
+const FOOT={name:'발자국 추적',
+ gen(r,lv){const C=lv<=30?6:7,R=lv<=30?6:7,m=lv<=20?3:4,K=(x,y)=>x+','+y;
+  for(let tries=0;tries<4000;tries++){const occ=new Map(),paths=[];let ok=true;
+   const cols=shuf([...Array(C).keys()],r).slice(0,m).sort((a,b)=>a-b);
+   for(let a=0;a<m&&ok;a++){let x=cols[a],y=R-1;const p=[[x,y]],own=new Set([K(x,y)]);if(occ.has(K(x,y))){ok=false;break}
+    while(y>0){const opts=[[0,-1],[0,-1],[-1,0],[1,0]].filter(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(nx<0||nx>=C||ny<0||own.has(K(nx,ny))||occ.has(K(nx,ny)))return false;
+      return [[1,0],[-1,0],[0,1],[0,-1]].every(([ex,ey])=>{const q=K(nx+ex,ny+ey);return q===K(x,y)||!own.has(q)})});
+     if(!opts.length){ok=false;break}const[dx,dy]=opts[r()*opts.length|0];x+=dx;y+=dy;own.add(K(x,y));p.push([x,y])}
+    if(!ok)break;p.forEach(([x,y])=>occ.set(K(x,y),a));paths.push(p)}
+   if(!ok)continue;
+   const culp=r()*m|0,cp=paths[culp];if(cp.length<5)continue;
+   const ci=2+(r()*(cp.length-4)|0),crime=cp[ci],hide=new Set([K(...cp[ci-1]),K(...crime),K(...cp[ci+1])]);
+   const near=(x,y)=>Math.abs(x-crime[0])<=2&&Math.abs(y-crime[1])<=2;
+   const extra=lv<=10?1:lv<=40?2:3;let added=0;
+   for(const a of shuf([...Array(m).keys()].filter(a=>a!==culp),r)){if(added>=extra)break;const p=paths[a],c=p.filter((q,i)=>i>0&&i<p.length-1&&!near(...q));if(!c.length)continue;const q=c[r()*c.length|0];hide.add(K(...q));added++}
+   const ids=shuf([0,1,2,3,4,5],r).slice(0,m);
+   return{C,R,m,paths,culp,crime,hide:[...hide],ids,sel:-1,out:[]}}},
+ rule:P=>`밤새 눈이 내린 마을 길에 발자국이 남았어요. 빨간 표시가 <b>사건 현장</b>이에요. 현장 주변은 눈에 덮였지만, 발자국 방향을 따라가면 <b>누가 현장을 지나갔는지</b> 알 수 있어요.`,
+ render(P){const K=(x,y)=>x+','+y,cell={},hid=new Set(P.hide);
+  P.paths.forEach((p,a)=>p.forEach(([x,y],i)=>{const n=p[i+1]||[x,y-1],pr=p[i-1];const d=n?[n[0]-x,n[1]-y]:[x-pr[0],y-pr[1]];cell[K(x,y)]={a,rot:d[0]===1?90:d[0]===-1?-90:d[1]===1?180:0,start:i===0}}));
+  let g='';for(let y=0;y<P.R;y++)for(let x=0;x<P.C;x++){const k=K(x,y),c=cell[k],cr=P.crime[0]===x&&P.crime[1]===y;
+   g+=`<div class="fc">${hid.has(k)?'<i class="snow"></i>':c?`<img src="img/fp_${CH[P.ids[c.a]]}.webp" alt="" style="transform:rotate(${c.rot}deg)">`:''}${cr?'<b class="crime">현장</b>':''}${c&&c.start?'<em class="st"></em>':''}</div>`}
+  return `<div class="foot" style="grid-template-columns:repeat(${P.C},1fr)">${g}</div><p class="note" style="margin:6px 0">발자국은 아래쪽 집에서 출발해 위쪽 숲으로 걸어갔어요. 아래 도감에서 발자국 모양을 확인해요.</p><div class="picks fpk">${P.ids.map((k,a)=>`<button data-p="${a}" class="${P.sel===a?'sel':''}${P.out.includes(a)?' out':''}">${art(k)}<img class="fpi" src="img/fp_${CH[k]}.webp" alt="">${AN[k].n}</button>`).join('')}</div>`},
+ click(P,e){const p=e.target.closest('[data-p]');if(p){P.sel=+p.dataset.p;return true}},
+ label:P=>P.sel<0?'현장을 지나간 동물을 골라요':`${eul(AN[P.ids[P.sel]].n)} 범인으로 지목하기`,
+ ready:P=>P.sel>=0,
+ check(P){if(P.sel===P.culp)return true;return `${AN[P.ids[P.sel]].n} 발자국은 현장을 지나가지 않았어요!`},
+ hint(P){const c=[...Array(P.m).keys()].filter(a=>a!==P.culp&&!P.out.includes(a));if(!c.length)return'더 줄 힌트가 없어요';P.out.push(c[0]);return `${AN[P.ids[c[0]]].n} 발자국은 현장을 비켜 갔어요`},
+ result:P=>`<p>현장을 지나간 발자국은 <b>${AN[P.ids[P.culp]].n}</b> 발자국이었어요</p>`,
+ how:['발자국 발가락 쪽이 걸어간 방향이에요.','눈에 덮인 칸 앞뒤의 발자국을 이어서 생각해요.','현장 옆 눈 더미로 들어가서 반대편으로 나오는 발자국을 찾아요.']};
+
+// ---------- 시간표 추리 ----------
+const PL5=['빵집','도서관','연못','시장','방앗간'],NODE=[[56,56],[200,40],[300,108],[226,186],[70,168]];
+const hm=t=>`${t/60|0}시${t%60?' '+t%60+'분':''}`;
+const TIME={name:'시간표 추리',
+ gen(r,lv){const m=lv<=30?3:4,n=5;
+  for(;;){const E=[[0,1],[1,2],[2,3],[3,4],[4,0]],ch=[[0,2],[0,3],[1,3],[1,4],[2,4]][r()*5|0];E.push(ch);if(lv>40)E.push([[0,2],[0,3],[1,3],[1,4],[2,4]].filter(e=>e+''!==ch+'')[r()*4|0]);
+   const w=E.map(()=>5*(1+(r()*5|0))),D=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?0:1e9));
+   E.forEach(([a,b],i)=>{D[a][b]=D[b][a]=Math.min(D[a][b],w[i])});
+   for(let k=0;k<n;k++)for(let i=0;i<n;i++)for(let j=0;j<n;j++)D[i][j]=Math.min(D[i][j],D[i][k]+D[k][j]);
+   const c=r()*n|0,tc=180+10*(1+(r()*4|0)),ids=shuf([0,1,2,3,4,5],r).slice(0,m),culp=r()*m|0,S=[];let ok=true;
+   for(let a=0;a<m;a++){const ps=[...Array(n).keys()].filter(p=>p!==c&&(a===culp||D[p][c]>=10));if(!ps.length){ok=false;break}
+    const p=ps[r()*ps.length|0],d=D[p][c],gap=a===culp?d+5*(r()*2|0):d-5*(1+(r()*Math.min(2,d/5-1)|0)),sg=r()<.5?-1:1;S.push({p,t:tc+sg*gap,d})}
+   if(!ok)continue;
+   // 지름길 함정이 하나는 있게 (직접 길보다 돌아가는 길이 빠른 경우)
+   const trap=E.some(([a,b],i)=>w[i]>D[a][b]);if(lv>15&&!trap&&r()<.7)continue;
+   return{m,E,w,D,c,tc,ids,culp,S,sel:-1,out:[]}}},
+ rule:P=>`사건은 <b>${hm(P.tc)}</b>, <b>${PL5[P.c]}</b>에서 일어났어요. 동물들은 그 무렵 다른 곳에서 목격됐어요. 지도의 길로 <b>목격된 곳과 현장 사이를 제시간에 오갈 수 있는 동물</b>이 범인이에요.`,
+ render(P){const L=P.E.map(([a,b],i)=>{const[x1,y1]=NODE[a],[x2,y2]=NODE[b],mx=(x1+x2)/2,my=(y1+y2)/2;return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><g transform="translate(${mx} ${my})"><rect x="-19" y="-11" width="38" height="22" rx="11"/><text y="5">${P.w[i]}분</text></g>`}).join('');
+  const N=NODE.map(([x,y],i)=>`<g class="${i===P.c?'cr':''}" transform="translate(${x} ${y})"><circle r="${i===P.c?20:16}"/><text y="${i===P.c?-26:-22}" class="pn">${PL5[i]}</text>${i===P.c?'<text y="6" class="x">!</text>':''}</g>`).join('');
+  return `<svg class="tmap" viewBox="0 0 356 214" role="img" aria-label="마을 길 지도">${L}${N}</svg><div class="clues"><h3>목격 기록</h3>${P.S.map((s,a)=>`<div class="clue"><i>${a+1}.</i>${eun(AN[P.ids[a]].n)} <b>${hm(s.t)}</b>에 ${PL5[s.p]}에서 목격됐어요</div>`).join('')}</div><div class="picks">${P.ids.map((k,a)=>`<button data-p="${a}" class="${P.sel===a?'sel':''}${P.out.includes(a)?' out':''}">${AN[k].n}</button>`).join('')}</div>`},
+ click(P,e){const p=e.target.closest('[data-p]');if(p){P.sel=+p.dataset.p;return true}},
+ label:P=>P.sel<0?'범인을 골라 주세요':`${eul(AN[P.ids[P.sel]].n)} 범인으로 지목하기`,
+ ready:P=>P.sel>=0,
+ check(P){if(P.sel===P.culp)return true;const s=P.S[P.sel];return `${PL5[s.p]}에서 현장까지 가장 빨라도 ${s.d}분! 시간이 모자라요`},
+ hint(P){const c=[...Array(P.m).keys()].filter(a=>a!==P.culp&&!P.out.includes(a));if(!c.length)return'더 줄 힌트가 없어요';const a=c[0],s=P.S[a];P.out.push(a);return `${AN[P.ids[a]].n}: ${PL5[s.p]}→${PL5[P.c]} 최소 ${s.d}분, 남은 시간 ${Math.abs(s.t-P.tc)}분`},
+ result:P=>{const s=P.S[P.culp];return`<p><b>${AN[P.ids[P.culp]].n}</b>만 ${PL5[s.p]}에서 ${PL5[P.c]}까지 ${s.d}분 만에 갈 수 있었어요 (여유 ${Math.abs(s.t-P.tc)}분)</p>`},
+ how:['목격된 시각과 사건 시각의 차이를 먼저 계산해요.','길이 여러 개면 가장 빠른 길을 찾아요. 돌아가는 길이 더 빠를 때도 있어요!','걸리는 시간이 차이보다 길면 그 동물은 범인이 아니에요.']};
+
+// ---------- 그림 암호 ----------
+const GLY=['strawberry','tangerine','watermelon','bungeoppang','hoppang','lollipop','sweetpotato','cottoncandy','goldfish','snowflake','sakura','starfish'];
+const CIPHER={name:'그림 암호',
+ gen(r,lv){const g=lv<=30?3:4;
+  for(;;){const gl=shuf(GLY.slice(),r).slice(0,g),v=shuf([1,2,3,4,5,6,7,8,9],r).slice(0,g);
+   const eq=[];
+   const pick=(a,b)=>lv>25&&r()<.5&&v[a]*v[b]<=40?'×':'+';
+   eq.push({t:lv<=20?[0,0]:[0,0,0],o:lv<=20?['+']:['+','+']});
+   for(let i=1;i<g;i++){const o=pick(i-1,i);eq.push({t:r()<.5?[i-1,i]:[i,i-1],o:[o]})}
+   if(lv>40){const i=g-1;eq.push({t:[i,i,0],o:['+','-']})}
+   const val=e=>{let s=v[e.t[0]];e.o.forEach((o,k)=>{const b=v[e.t[k+1]];s=o==='+'?s+b:o==='-'?s-b:s*b});return s};
+   if(eq.some(e=>val(e)<0))continue;
+   // 마지막 질문: 곱셈은 맨 앞에만 둬서 계산 순서 헷갈림이 없게
+   const q=lv<=30?{t:shuf([...Array(g).keys()],r).slice(0,3),o:['+','+']}:{t:shuf([...Array(g).keys()],r).slice(0,3),o:['×','+']};
+   const ans=val(q);if(ans<2||ans>99)continue;
+   const m=4,culp=r()*m|0,nums=new Set([ans]);while(nums.size<m){const d=ans+(r()<.5?-1:1)*(1+(r()*4|0));if(d>0)nums.add(d)}
+   const tags=shuf([...nums].filter(x=>x!==ans),r);tags.splice(culp,0,ans);
+   return{gl,v,eq:eq.map(e=>({...e,s:val(e)})),q,ans,ids:shuf([0,1,2,3,4,5],r).slice(0,m),tags,culp,sel:-1,shown:[]}}},
+ rule:P=>`범인이 남긴 쪽지는 그림 암호예요. 같은 그림은 같은 숫자예요. <b>마지막 식의 답</b>이 적힌 번호표를 든 동물이 범인이에요.`,
+ render(P){const im=i=>`<img src="img/it_${P.gl[i]}.webp" alt="">${P.shown.includes(i)?`<sub>${P.v[i]}</sub>`:''}`;
+  const row=(e,s)=>`<div class="eq">${e.t.map((t,k)=>`<span class="gi">${im(t)}</span>${k<e.o.length?`<b>${e.o[k]}</b>`:''}`).join('')}<b>=</b><span class="ans">${s}</span></div>`;
+  return `<div class="cipher">${P.eq.map(e=>row(e,e.s)).join('')}${row(P.q,'?')}</div><div class="picks">${P.ids.map((k,a)=>`<button data-p="${a}" class="${P.sel===a?'sel':''}">${art(k)}<span class="tag">${P.tags[a]}</span>${AN[k].n}</button>`).join('')}</div>`},
+ click(P,e){const p=e.target.closest('[data-p]');if(p){P.sel=+p.dataset.p;return true}},
+ label:P=>P.sel<0?'번호표를 보고 범인을 골라요':`${eul(AN[P.ids[P.sel]].n)} 범인으로 지목하기`,
+ ready:P=>P.sel>=0,
+ check(P){if(P.sel===P.culp)return true;return `${P.tags[P.sel]}번은 답이 아니에요! 다시 계산해 봐요`},
+ hint(P){const i=[...Array(P.gl.length).keys()].find(i=>!P.shown.includes(i));if(i===undefined)return'더 줄 힌트가 없어요';P.shown.push(i);return `그림 하나의 값을 알려 줄게요: ${P.v[i]}`},
+ result:P=>`<p>${P.gl.map((g,i)=>`<img src="img/it_${g}.webp" alt="" style="width:26px;vertical-align:middle"> = ${P.v[i]}`).join(' · ')}</p><p>답은 <b>${P.ans}</b>, 범인은 <b>${AN[P.ids[P.culp]].n}</b></p>`,
+ how:['그림이 하나뿐인 식(같은 그림끼리 더한 식)부터 풀어요.','알아낸 값을 다음 식에 넣으면 다른 그림 값이 나와요.','곱하기(×)는 더하기보다 먼저 계산해요.']};
+
+// ---------- 사건 진행 ----------
+const TYPES={liar:LIAR,mont:MONT,order:ORDER,lock:LOCK,alibi:ALIBI,foot:FOOT,time:TIME,cipher:CIPHER};
+const TL=['mont','liar','foot','order','cipher','lock','time','alibi'];
+const typeOf=n=>n<=10?['mont','liar','order','lock'][(n-1)%4]:n<=20?['mont','liar','foot','order','cipher','lock'][(n-1)%6]:TL[(n-1)%8];
+const lvName=n=>n<=10?'쉬움':n<=30?'보통':n<=60?'어려움':'명탐정';
+const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hash=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mode='daily',caseN=store.get('liar_prac',1),T,P,miss=0,hinted=false,done=false,page=0,title='';
+let ac;function snd(f,d,t='triangle',v=.15){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
+
+function load(){
+ $('list').hidden=true;$('caseview').hidden=false;$('dock').hidden=false;
+ let key,lv,tp;
+ if(mode==='daily'){const d=today();key='d'+d;lv=45;tp=TL[hash(d)%8];done=store.get('liar_daily',{}).date===d}
+ else{key='p'+caseN;lv=caseN;tp=typeOf(caseN);done=false}
+ const r=rng(hash(key));T=TYPES[tp];P=T.gen(r,lv);title=CASES[hash(key+'t')%CASES.length];miss=0;hinted=false;
+ $('kind').textContent=T.name+(mode==='daily'?' · 오늘의 사건':' · '+lvName(caseN));
+ $('title').textContent=(mode==='daily'?'':`사건 ${caseN}번: `)+title+'!';
+ $('sub').textContent=mode==='daily'?today()+' · 모두 같은 사건을 풀어요':'사건 목록에서 다른 사건도 골라 풀 수 있어요';
+ $('rule').innerHTML=T.rule(P);draw();streak();
+}
+function draw(){$('area').innerHTML=T.render(P);const b=$('go');
+ if(done){b.disabled=false;b.textContent=mode==='daily'?'오늘 사건 해결 완료! 사건 목록 보기':'다음 사건'}else{b.disabled=!T.ready(P);b.textContent=T.label(P)}}
+function streak(){rankUI();const s=store.get('liar_streak',{n:0,last:''});$('streak').textContent='연속 '+((s.last===today()||s.last===today(-1))?s.n:0)+'일'}
+
+$('area').addEventListener('click',e=>{if(done)return;if(T.click(P,e)){snd(560,.06);draw()}});
+$('go').addEventListener('click',()=>{
+ if(done){if(mode==='daily')showList();else{caseN++;load();scrollTo(0,0)}return}
+ if(!T.ready(P))return;const r=T.check(P);
+ if(r===true){done=true;face(kOf(P,P.c??P.culp),'cry');const rk0=rank().i;[523,659,784].forEach((f,i)=>setTimeout(()=>snd(f,.2),i*120));
+  if(mode==='daily'){const d=today(),s=store.get('liar_streak',{n:0,last:''});store.set('liar_daily',{date:d,miss});if(s.last!==d)store.set('liar_streak',{n:s.last===today(-1)?s.n+1:1,last:d});streak()}
+  else{const sv=store.get('liar_solved',{});sv[caseN]=Math.max(sv[caseN]||0,stars());store.set('liar_solved',sv);store.set('liar_prac',Math.max(store.get('liar_prac',1),caseN+1))}
+  win(rk0)}
+ else{miss++;snd(180,.3,'sawtooth',.08);toast(r);face(kOf(P,P.sel),'sur');draw();const a=$('area');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+});
+const kOf=(P,i)=>i==null||i<0?null:P.ids?P.ids[i]:P.L?P.L[i].k:null;
+function face(k,kind){if(k==null)return;const e=document.createElement('div');e.className='face '+kind;e.innerHTML=`<img src="img/${kind==='cry'?'fc':'fs'}_${CH[k]}.webp" alt=""><span>${kind==='cry'?'흑흑… 제가 그랬어요':'에엣? 저 아니에요!'}</span>`;document.body.appendChild(e);setTimeout(()=>e.remove(),kind==='cry'?2600:1500)}
+const RANK=[[0,'신입 탐정'],[30,'형사'],[90,'명탐정'],[180,'전설의 탐정']];
+function rank(){const t=Object.values(store.get('liar_solved',{})).reduce((a,b)=>a+b,0);let i=0;RANK.forEach(([v],j)=>{if(t>=v)i=j});return{i,t,name:RANK[i][1],next:RANK[i+1]}}
+function rankUI(){const k=rank(),b=$('rank');if(!b)return;b.innerHTML=`<img src="img/badge${k.i}.webp" alt="">${k.name}`;b.title=k.next?`다음 등급(${k.next[1]})까지 별 ${k.next[0]-k.t}개`:'최고 등급!'}
+const stars=()=>hinted?1:miss===0?3:miss===1?2:1;
+function win(rk0){
+ window.BV&&BV.celebrate&&BV.celebrate();
+ try{parent.postMessage({type:'brain',g:'liar',coins:mode==='daily'?50:20,stamp:true,perf:Math.min(100,stars()*25+(mode==='daily'?16:{'쉬움':0,'보통':8,'어려움':16,'명탐정':25}[lvName(caseN)]))},'*')}catch(e){};
+ const s=stars(),share=`경찰서 사건 수첩 ${mode==='daily'?today()+' 오늘의 사건':'사건 '+caseN+'번'}(${T.name}) 해결! ${'★'.repeat(s)}${'☆'.repeat(3-s)}`;
+ $('sheet').innerHTML=`<h2>사건 해결!</h2><div class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>${T.result(P)}<p>실수 ${miss}번${hinted?' · 힌트 사용':''}</p>${mode!=='daily'?'<button id="nx">다음 사건</button>':''}<button class="alt" id="copy">결과 복사해서 자랑하기</button><button class="alt" id="close">닫기</button>`;
+ const rk=rank(),arrest=mode!=='daily'&&caseN%10===0;
+ if(arrest||rk.i>rk0)$('sheet').insertAdjacentHTML('afterbegin',(arrest?`<div class="scene"><img src="img/sc_arrest.webp" alt="범인을 붙잡은 장면"><b>${caseN}번째 사건 해결! 마을 경찰서 특별 표창</b></div>`:'')+(rk.i>rk0?`<div class="promo"><img src="img/badge${rk.i}.webp" alt=""><b>승진! ${rk.name}</b></div>`:''));
+ rankUI();
+ $('modal').classList.add('on');
+ $('copy').onclick=()=>{navigator.clipboard.writeText(share).then(()=>toast('복사했어요! 카톡에 붙여 넣어 보세요'),()=>toast(share))};
+ $('close').onclick=()=>{$('modal').classList.remove('on');draw()};
+ if($('nx'))$('nx').onclick=()=>{$('modal').classList.remove('on');caseN++;load();scrollTo(0,0)};
+}
+$('hint').addEventListener('click',()=>{if(done)return;hinted=true;snd(880,.12);toast(T.hint(P));draw()});
+$('howto').addEventListener('click',()=>{$('sheet').innerHTML=`<h2>${T.name} 요령</h2><ol>${T.how.map(h=>`<li>${h}</li>`).join('')}</ol><button id="close">알겠어요</button>`;$('modal').classList.add('on');$('close').onclick=()=>$('modal').classList.remove('on')});
+
+const TN={liar:'거짓말',mont:'몽타주',order:'순서',lock:'금고',alibi:'알리바이',foot:'발자국',time:'시간표',cipher:'암호'};
+function showList(){mode='list';$('tDaily').classList.remove('on');$('tList').classList.add('on');$('list').hidden=false;$('caseview').hidden=true;$('dock').hidden=true;page=Math.floor((store.get('liar_prac',1)-1)/50);renderList();scrollTo(0,0)}
+function renderList(){const un=store.get('liar_prac',1),sv=store.get('liar_solved',{}),tot=Object.values(sv).reduce((a,b)=>a+b,0);
+ $('prog').textContent=`${un-1}번 사건까지 해결 · 별 ${tot}개`;$('cont').textContent=`${un}번 사건 이어하기 · ${TYPES[typeOf(un)].name}`;
+ $('pgt').textContent=`${page*50+1} ~ ${page*50+50}`;$('pp').disabled=page===0;$('pn').disabled=(page+1)*50>=un;
+ let h='';for(let i=page*50+1;i<=page*50+50;i++){const s=sv[i]||0,c=i<un?'clr':i===un?'cur':'lock';h+=`<button class="lt ${c}" data-n="${i}" ${i>un?'disabled':''}>${i}<em>${TN[typeOf(i)]}</em>${i<un?`<small>${'★'.repeat(s)}${'☆'.repeat(3-s)}</small>`:''}</button>`}
+ $('lg').innerHTML=h}
+function openCase(n){caseN=n;mode='case';$('tDaily').classList.remove('on');$('tList').classList.add('on');load();scrollTo(0,0)}
+$('lg').addEventListener('click',e=>{const b=e.target.closest('.lt');if(b&&!b.disabled){snd(520,.08);openCase(+b.dataset.n)}});
+$('cont').onclick=()=>openCase(store.get('liar_prac',1));
+$('pp').onclick=()=>{page--;renderList()};$('pn').onclick=()=>{page++;renderList()};
+$('tDaily').onclick=()=>{mode='daily';$('tDaily').classList.add('on');$('tList').classList.remove('on');load();scrollTo(0,0)};
+$('tList').onclick=showList;
+load();
+}
+</script>
+<script src="common.js" data-game="liar"></script>
+</body>
+</html>

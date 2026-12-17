@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>물레방아 수로</title>
+<meta name="claude:search" content="물레방아 수로는 땅 타일을 눌러 돌려 샘물에서 모든 논까지 물길을 잇는 모바일 공간 퍼즐 게임 시제품입니다. 물이 새는 곳 없이 모든 칸이 이어지면 논에 벼가 자라고 물레방아가 돌아갑니다. 단계가 끝없이 이어지는 파이프 연결·회전 퍼즐로, 시골 들판 그림으로 꾸몄습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE 햇살 좋은 시골 들판 / IDEA 논두렁 사이로 물길을 대는 농부의 지도 / PICTURE 땅 타일 판 위의 샘·물길·논
+   COLOUR 풀빛 초록 + 흙 갈색 + 맑은 물빛 / TYPE Jua 제목 + Gowun Dodum 안내 / LAYOUT 한 열 모바일 */
+:root{color-scheme:light;--bg:#7fbf5e;--deep:#3e7a33;--soil:#c9a06a;--wood:#8a5a3b;--water:#3fa9e8;--ink:#2b3324;--paper:#fffdf4;--mute:#5d6a50}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(rgba(255,255,255,0),rgba(40,80,30,.35)),url(img/bg_mill.webp) center/cover fixed,#6eae4f;color:var(--ink);font:16px/1.5 "Gowun Dodum",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:520px;margin:0 auto;padding:12px 14px calc(24px + env(safe-area-inset-bottom))}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hd h1{margin:0;font:400 28px/1.05 Jua,sans-serif;color:#2c5a8a;text-shadow:0 3px 0 #fff}
+.lv{font-family:Jua;font-size:15px;background:#fff;padding:6px 14px;border-radius:99px;min-height:40px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.sky{position:relative;height:76px;margin-top:2px}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}
+.fast .wheel{animation-duration:1.2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.info{display:flex;justify-content:space-between;font-family:Jua;font-size:15px;margin:4px 0 8px}.info span{background:rgba(255,253,244,.92);color:#2b3324;padding:3px 12px;border-radius:99px}
+</style>
+<div class="wrap">
+ <div class="hd"><h1>물레방아 수로</h1><button class="lv" id="lv">단계 1 · 목록</button></div>
+ <div class="sky" id="sky"><svg viewBox="0 0 360 76" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <path d="M0 64 Q90 40 180 58 T360 50 V76 H0Z" fill="#8cc96a"/>
+  <g transform="translate(250 10)"><rect x="0" y="22" width="56" height="40" fill="#f3e3c3"/><path d="M-6 24 L28 2 L62 24Z" fill="#b06a3a"/><rect x="22" y="40" width="12" height="22" fill="#8a5a3b"/>
+   <g class="wheel" transform="translate(-14 42)"><circle r="20" fill="none" stroke="#8a5a3b" stroke-width="4"/><path d="M0 -20 V20 M-20 0 H20 M-14 -14 L14 14 M14 -14 L-14 14" stroke="#8a5a3b" stroke-width="3"/><circle r="4" fill="#5a3a24"/></g>
+   <path d="M-40 66 Q-20 60 0 66" stroke="#3fa9e8" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+  <g fill="#fff" opacity=".9"><ellipse cx="60" cy="20" rx="22" ry="8"/><ellipse cx="76" cy="15" rx="14" ry="9"/><ellipse cx="150" cy="32" rx="18" ry="6"/></g>
+ </svg></div>
+ <div class="info"><span id="moves">돌린 횟수 0</span><span id="goal"></span></div>
+
+<style>
+.board{position:relative;background:#7a4f2e;border-radius:20px;padding:8px;box-shadow:0 8px 0 #5a3a20,0 14px 24px rgba(0,0,0,.25)}
+.board svg{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation}
+.t{cursor:pointer}
+.t .gr{fill:#9ccc6a}
+.t .rot{transform-box:fill-box;transform-origin:center;transition:transform .18s cubic-bezier(.3,1.4,.6,1)}
+.t .wet{opacity:0;transition:opacity .3s}.t.wet .wet{opacity:1}
+.t.lock .lk{display:inline}.t .lk{display:none}
+.won .t .wet{filter:brightness(1.12)}
+</style>
+ <div class="board" id="board"></div>
+
+<style>
+.msg{text-align:center;font-family:Jua;font-size:17px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);margin:14px 0 8px;min-height:26px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tools button{min-height:54px;border-radius:16px;background:var(--paper);font-family:Jua;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;gap:6px}.ti{width:30px;height:30px}
+.note{text-align:center;color:#eaf7df;font-size:12px;margin-top:12px}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-90px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-family:Jua;transition:transform .3s;z-index:9;white-space:nowrap}
+.toast.on{transform:translate(-50%,0)}
+</style>
+ <p class="msg" id="msg">땅을 눌러 물길을 돌려요</p>
+ <div class="tools"><button id="reset"><img class="ti" src="img/ui_retry.webp" alt="">처음부터</button><button id="hint"><img class="ti" src="img/ui_hint.webp" alt="">광고 보고 힌트</button></div>
+ <p class="note">시제품: 힌트는 광고 없이 한 칸을 맞춰서 고정해 줘요.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<style>
+.lvls{position:fixed;inset:0;z-index:7;overflow:auto;display:none;padding:16px 16px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(#bfe6ff,#8cc96a 40%,#6eae4f)}
+.lvls.on{display:block}
+.lvls .in{max-width:520px;margin:0 auto}
+.lvls h2{margin:4px 0 2px;font:400 28px/1.05 Jua,sans-serif;color:#2c5a8a;text-shadow:0 3px 0 #fff}
+.prog{margin:0;color:#2b3324}
+.cont{display:block;width:100%;min-height:58px;margin:14px 0;border-radius:18px;font:400 20px Jua,sans-serif;background:var(--water);color:#fff;box-shadow:0 5px 0 #1f78b0}
+.pg{display:flex;justify-content:space-between;align-items:center;font-family:Jua;margin-bottom:10px}
+.pg button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--paper);font-family:Jua}
+.pg button:disabled{opacity:.4}
+.lg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lt{aspect-ratio:1;border-radius:14px;font:400 19px/1.1 Jua,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.7)}
+.lt small{font-size:9px;color:#c98a10;letter-spacing:1px}
+.lt.clr{background:#e6f7d8;border-color:#a6d685}
+.lt.cur{background:var(--water);color:#fff;border-color:#fff;animation:gl 1s infinite alternate}
+@keyframes gl{to{box-shadow:0 0 0 5px rgba(255,255,255,.7)}}
+.lt.lock{opacity:.45}
+.modal{position:fixed;inset:0;background:rgba(20,30,15,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
+.modal.on{display:flex}
+.sheet{background:var(--paper);border-radius:24px;max-width:380px;width:100%;padding:22px 18px;text-align:center;animation:pop .35s}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.sheet h2{margin:0;font:400 30px Jua,sans-serif;color:#2c5a8a}
+.stars{display:flex;justify-content:center;gap:8px;margin:12px 0}.stars svg{width:56px;height:56px}
+.sheet p{margin:0 0 12px;color:var(--mute)}
+.sheet button{width:100%;min-height:52px;border-radius:16px;font-family:Jua;font-size:19px;background:var(--water);color:#fff;box-shadow:0 4px 0 #1f78b0;margin-top:6px}
+.sheet button.alt{background:#efe8da;color:var(--ink);box-shadow:none}
+</style>
+<div class="lvls" id="lvls"><div class="in"><h2>단계 선택</h2><p class="prog" id="prog"></p><button class="cont" id="cont"></button><div class="pg"><button id="pp">이전</button><span id="pgt"></span><button id="pn">다음</button></div><div class="lg" id="lg"></div></div></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// 연결 방향: 1 위, 2 오른쪽, 4 아래, 8 왼쪽
+const DX=[0,1,0,-1],DY=[-1,0,1,0],OPP=[4,8,1,2];
+const rot=(m,k=1)=>{for(let i=0;i<(k&3);i++)m=((m<<1)|(m>>3))&15;return m};
+const sizeOf=L=>L<=5?4:L<=15?5:L<=35?6:7;
+function gen(L){
+ const r=rng(L*7717+3),n=sizeOf(L),N=n*n,sh=a=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ const nbr=i=>{const x=i%n,y=i/n|0,o=[];for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx>=0&&ny>=0&&nx<n&&ny<n)o.push([d,ny*n+nx])}return o};
+ for(let att=0;;att++){
+  // 0 보통, 1 바위, 2 다리(고정 일자), 3 연못(고정 사거리)
+  const kind=Array(N).fill(0),ax=Array(N).fill(0),far=(i,S)=>S.every(j=>Math.max(Math.abs(i%n-j%n),Math.abs((i/n|0)-(j/n|0)))>=2);
+  const inner=sh([...Array(N).keys()].filter(i=>{const x=i%n,y=i/n|0;return x>0&&y>0&&x<n-1&&y<n-1})),sp=[];
+  const nb=L>=15?(L>=50?2:1):0,np=L>=25?1:0,nr=L>=8?Math.min(5,1+((L-8)/12|0)):0;
+  for(const i of inner){if(sp.length>=nb+np)break;if(far(i,sp)){sp.push(i);kind[i]=sp.length<=nb?2:3;ax[i]=r()<.5?5:10}}
+  if(sp.length<nb+np&&att<50)continue;
+  const forced=[],forb=new Set(),ek=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+  for(const i of sp)for(const[d,j]of nbr(i)){const on=kind[i]===3||(ax[i]&(1<<d));if(on)forced.push([i,d,j]);else forb.add(ek(i,j))}
+  const touch=new Set(sp.flatMap(i=>[i,...nbr(i).map(x=>x[1])]));let nr2=0;
+  for(const i of sh([...Array(N).keys()])){if(nr2>=nr)break;if(!touch.has(i)&&kind[i]===0&&i!==0&&nbr(i).every(([d,j])=>kind[j]!==1)){kind[i]=1;nr2++}}
+  const P=[...Array(N).keys()],fd=x=>P[x]===x?x:P[x]=fd(P[x]),sol=Array(N).fill(0);let ok=true;
+  const link=(a,d,b)=>{const A=fd(a),B=fd(b);if(A===B)return false;P[A]=B;sol[a]|=1<<d;sol[b]|=OPP[d];return true};
+  for(const[a,d,b]of forced){if(kind[b]===1||!link(a,d,b)){ok=false;break}}
+  if(!ok)continue;
+  const E=[];for(let i=0;i<N;i++)for(const[d,j]of nbr(i))if(d===1||d===2)if(kind[i]!==1&&kind[j]!==1&&!forb.has(ek(i,j))&&!(kind[i]>=2||kind[j]>=2))E.push([i,d,j]);
+  sh(E);const deg=m=>[0,1,2,3].filter(k=>m&(1<<k)).length;
+  for(const[a,d,b]of E){if((deg(sol[a])>=3||deg(sol[b])>=3)&&r()<.85)continue;link(a,d,b)}
+  for(const[a,d,b]of E)link(a,d,b);
+  const cells=[...Array(N).keys()].filter(i=>kind[i]!==1),root=fd(cells[0]);
+  if(!cells.every(i=>fd(i)===root))continue;
+  const srcs=cells.filter(i=>kind[i]===0);const src=srcs[r()*srcs.length|0];
+  const base=sol.map((m,i)=>kind[i]?m:rot(m,(r()*4)|0));
+  const mm=()=>{let s=0;base.forEach((m,i)=>{if(kind[i])return;for(let k=0;k<4;k++)if(rot(m,k)===sol[i]){s+=k;break}});return s};
+  for(let g=0;mm()<n&&g<50;g++){const i=(r()*N)|0;if(kind[i]||sol[i]===15||sol[i]===5||sol[i]===10)continue;base[i]=rot(base[i],1)}
+  return{n,src,sol,base,kind,goal:cells.length}}}
+function flow(G,cur){const n=G.n,wet=new Set([G.src]),q=[G.src];let leak=false;
+ while(q.length){const i=q.shift(),x=i%n,y=i/n|0;for(let d=0;d<4;d++){if(!(cur[i]&(1<<d)))continue;const nx=x+DX[d],ny=y+DY[d];
+  if(nx<0||ny<0||nx>=n||ny>=n){leak=true;continue}const j=ny*n+nx;if(!(cur[j]&OPP[d])){leak=true;continue}if(!wet.has(j)){wet.add(j);q.push(j)}}}
+ return{wet,leak}}
+
+let level=store.get('mill_level',1),stars=store.get('mill_stars',{}),G,turns,lock,moves,hinted,won,page=0,lastWet=1;
+let ac;function snd(f,d,ty='triangle',v=.12,f2){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch(e){}}
+const cur=()=>G.base.map((m,i)=>rot(m,turns[i]));
+const minMoves=()=>{let s=0;G.base.forEach((m,i)=>{if(G.kind[i])return;for(let k=0;k<4;k++)if(rot(m,k)===G.sol[i]){s+=k;break}});return s};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+const SHAPE=m=>{const d=[0,1,2,3].filter(k=>m&(1<<k)).length;return d===1?['s',1,1]:d===2?(m===5||m===10?['s',5,0]:['c',6,0]):d===3?['t',14,0]:['x',15,0]};
+let R0=[];
+function tileSVG(i){
+ const n=G.n,x=(i%n)*100,y=(i/n|0)*100,m=G.base[i],K=G.kind[i];R0[i]=0;
+ if(K===1)return`<g class="t fx" data-i="${i}" transform="translate(${x} ${y})"><image href="img/t_rock.webp" width="100" height="100"/></g>`;
+ if(K===2)return`<g class="t fx" data-i="${i}" transform="translate(${x} ${y})"><g class="rot" style="transform:rotate(${m===10?90:0}deg)"><image class="dry" href="img/t_s_dry.webp" width="100" height="100"/><image class="wet" href="img/t_s_wet.webp" width="100" height="100"/><image href="img/t_bridge.webp" width="100" height="100" clip-path="url(#br)"/></g></g>`;
+ if(K===3)return`<g class="t fx" data-i="${i}" transform="translate(${x} ${y})"><image class="dry" href="img/t_x_dry.webp" width="100" height="100"/><image class="wet" href="img/t_x_wet.webp" width="100" height="100"/><ellipse cx="50" cy="50" rx="30" ry="26" fill="#5fb8e6" stroke="#8fd3f2" stroke-width="4"/><image href="img/it_lotus.webp" x="28" y="26" width="44" height="44"/></g>`;
+ const[sh,im,half]=SHAPE(m);
+ let r0=0;while(rot(im,r0)!==m&&r0<4)r0++;R0[i]=r0;
+ const deg=[0,1,2,3].filter(d=>m&(1<<d)).length,isSrc=i===G.src,isEnd=deg===1&&!isSrc;
+ const cp=half?' clip-path="url(#half)"':'';
+ const mid=isSrc?'<image href="img/m_spring.webp" x="12" y="14" width="76" height="72"/>':isEnd?'<image class="dry" href="img/m_paddy_dry.webp" x="16" y="18" width="68" height="64"/><image class="wet" href="img/m_paddy_wet.webp" x="16" y="18" width="68" height="64"/>':'';
+ return `<g class="t" data-i="${i}" transform="translate(${x} ${y})"><rect class="gr" x="0" y="0" width="100" height="100"/>
+  <g class="rot" style="transform:rotate(${(r0+turns[i])*90}deg)"><rect x="0" y="0" width="100" height="100" fill="none"/><image class="dry" href="img/t_${sh}_dry.webp" x="0" y="0" width="100" height="100"${cp}/><image class="wet" href="img/t_${sh}_wet.webp" x="0" y="0" width="100" height="100"${cp}/></g>${mid}
+  <rect class="lk" x="4" y="4" width="92" height="92" rx="9" fill="none" stroke="#ffd25a" stroke-width="5"/></g>`}
+function build(){const n=G.n;$('board').innerHTML=`<svg viewBox="0 0 ${n*100} ${n*100}" role="img" aria-label="물길 타일 ${n}×${n}"><defs><clipPath id="half"><rect x="0" y="0" width="100" height="56"/></clipPath><clipPath id="br"><rect x="8" y="24" width="84" height="54"/></clipPath></defs>${[...Array(n*n).keys()].map(tileSVG).join('')}</svg>`;paint()}
+function paint(){const c=cur(),{wet,leak}=flow(G,c),N=G.n*G.n;
+ document.querySelectorAll('.t').forEach(g=>{const i=+g.dataset.i;g.classList.toggle('wet',wet.has(i));g.classList.toggle('lock',lock.has(i));
+  if(!G.kind[i])g.querySelector('.rot').style.transform=`rotate(${(R0[i]+turns[i])*90}deg)`});
+ $('moves').textContent='돌린 횟수 '+moves;$('goal').textContent=`물 댄 칸 ${wet.size}/${G.goal}`;
+ if(wet.size>lastWet)snd(420+wet.size*12,.18,'sine',.08,700+wet.size*12);lastWet=wet.size;
+ if(!won&&wet.size===G.goal&&!leak){won=true;setTimeout(win,350)}
+ else if(!won)$('msg').textContent=wet.size===G.goal&&leak?'물이 새는 곳이 있어요!':'샘물을 모든 칸까지 보내요'}
+
+function start(){G=gen(level);turns=Array(G.n*G.n).fill(0);lock=new Set();moves=0;hinted=false;won=false;lastWet=1;
+ $('lv').textContent=`단계 ${level} · 목록`;$('sky').classList.remove('fast');$('board').classList.remove('won');build()}
+$('board').addEventListener('click',e=>{const t=e.target.closest('.t');if(!t||won)return;const i=+t.dataset.i;
+ if(G.kind[i]){toast(['','바위는 움직일 수 없어요','다리는 돌릴 수 없어요','연못은 돌릴 수 없어요'][G.kind[i]]);return}
+ if(lock.has(i)){toast('힌트로 고정된 칸이에요');return}
+ turns[i]++;moves++;snd(300,.07,'triangle',.1,180);paint()});
+function starSvg(on){return`<img src="img/ui_star${on?'':'_empty'}.webp" alt="" style="width:56px;height:54px;object-fit:contain">`}
+function win(){
+ const mm=minMoves();let s=moves<=mm+1?3:moves<=mm+G.n*2?2:1;if(hinted)s=Math.max(1,s-1);
+ try{parent.postMessage({type:'brain',g:'mill',coins:10*s,stamp:true,perf:Math.min(100,s*25+Math.min(25,level>>1))},'*')}catch(e){}
+ stars[level]=Math.max(stars[level]||0,s);store.set('mill_stars',stars);store.set('mill_level',Math.max(store.get('mill_level',1),level+1));
+ $('sky').classList.add('fast');$('board').classList.add('won');$('msg').textContent='모든 논에 물이 찼어요! 벼가 쑥쑥 자라요';
+ document.querySelectorAll('.t.wet image.wet[href*="paddy"]').forEach((im,k)=>setTimeout(()=>{im.setAttribute('href','img/m_paddy_gold.webp');im.classList.add('grow')},250+k*120));
+ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.25,'triangle',.12),i*110));
+ window.BV&&BV.celebrate&&BV.celebrate();
+ setTimeout(()=>{$('sheet').innerHTML=`<div class="harv"><img src="img/sc_harvest.webp" alt="풍년 잔치 장면"></div><h2>풍년이에요!</h2><div class="stars">${[0,1,2].map(i=>starSvg(i<s)).join('')}</div><p>${moves}번 돌렸어요${s<3?` · ${mm+1}번 이내면 별 3개`:''}${hinted?' · 힌트 사용':''}</p><button id="next">다음 단계</button><button class="alt" id="again">이 단계 다시</button><button class="alt" id="lst">단계 목록</button>`;
+  $('modal').classList.add('on');
+  $('next').onclick=()=>{$('modal').classList.remove('on');level++;start()};$('again').onclick=()=>{$('modal').classList.remove('on');start()};$('lst').onclick=()=>{$('modal').classList.remove('on');showLevels()}},1500)}
+$('reset').onclick=()=>{if(won)return;turns=turns.map((t,i)=>lock.has(i)?t:0);moves=0;paint()};
+$('hint').onclick=()=>{if(won)return;const c=cur(),cand=[...c.keys()].filter(i=>!G.kind[i]&&!lock.has(i)&&c[i]!==G.sol[i]);
+ if(!cand.length){toast('이미 다 맞았어요');return}const i=cand[0];let k=0;while(rot(G.base[i],turns[i]+k)!==G.sol[i])k++;turns[i]+=k;lock.add(i);hinted=true;snd(880,.15);toast('한 칸을 맞춰서 고정했어요');paint()};
+
+function showLevels(){page=Math.floor((store.get('mill_level',1)-1)/50);renderLv();$('lvls').classList.add('on')}
+function renderLv(){const un=store.get('mill_level',1),tot=Object.values(stars).reduce((a,b)=>a+b,0);
+ $('prog').textContent=`${un-1}단계까지 깼어요 · 별 ${tot}개 · 지금 판 크기 ${sizeOf(un)}×${sizeOf(un)}`;$('cont').textContent=`${un}단계 이어하기`;
+ $('pgt').textContent=`${page*50+1} ~ ${page*50+50}단계`;$('pp').disabled=page===0;$('pn').disabled=(page+1)*50>=un;
+ let h='';for(let i=page*50+1;i<=page*50+50;i++){const s=stars[i]||0,c=i<un?'clr':i===un?'cur':'lock';h+=`<button class="lt ${c}" data-n="${i}" ${i>un?'disabled':''}>${i}${i<un?`<small>${'★'.repeat(s)}${'☆'.repeat(3-s)}</small>`:''}</button>`}
+ $('lg').innerHTML=h}
+const go=n=>{level=n;$('lvls').classList.remove('on');snd(600,.1);start()};
+$('lg').addEventListener('click',e=>{const b=e.target.closest('.lt');if(b&&!b.disabled)go(+b.dataset.n)});
+$('cont').onclick=()=>go(store.get('mill_level',1));
+$('pp').onclick=()=>{page--;renderLv()};$('pn').onclick=()=>{page++;renderLv()};$('lv').onclick=showLevels;
+start();showLevels();
+}
+</script>
+<script src="common.js" data-game="mill"></script>
+<style>.t.fx{cursor:not-allowed}.grow{animation:grow .7s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}@keyframes grow{from{transform:scale(.2)}}
+.harv{margin:-8px -4px 10px}.harv img{width:100%;border-radius:16px;display:block;animation:pop .5s}</style>
+</body>
+</html>

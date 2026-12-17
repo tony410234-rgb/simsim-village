@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기억 사진관</title>
+<meta name="claude:search" content="기억 사진관은 짧게 보여 준 장면을 사진처럼 기억했다가, 다시 나타난 장면에서 바뀐 물건을 찾아 누르는 모바일 관찰력·기억력 퍼즐 게임 시제품입니다. 색이 바뀌거나 사라지고, 새로 생기거나 자리를 옮긴 물건을 찾아냅니다. 붉은 암실 조명 아래 폴라로이드 사진 액자에 직접 그린 물건 일러스트가 놓인 틀린 그림 찾기류 게임입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE 아늑하고 살짝 긴장되는 암실 / IDEA 붉은 조명 아래 현상되는 폴라로이드 / PICTURE 사진 액자 속 물건 판
+   COLOUR 암실 적갈색 + 폴라로이드 흰색 + 금빛 강조 / TYPE Jua 제목·숫자 + Gowun Dodum 안내 / LAYOUT 한 열 모바일 */
+:root{color-scheme:dark;--bg:#3a1416;--deep:#1f0a0b;--paper:#fbf8f2;--ink:#f8ece6;--gold:#ffc85a;--mute:#d6a9a3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(rgba(40,8,10,.45),rgba(31,10,11,.78)),url(img/bg_photo.webp) center/cover fixed,var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:480px;margin:0 auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hd h1{margin:0;font:400 28px/1.05 Jua,sans-serif;color:var(--gold);text-shadow:0 0 14px rgba(255,120,80,.5)}
+.hearts{display:flex;gap:3px}.hearts svg{width:26px;height:26px}
+.info{display:flex;justify-content:space-between;margin-top:8px;font-family:Jua;font-size:15px;color:var(--mute)}
+.lamp{display:block;width:70px;height:26px;margin:4px auto 0}
+</style>
+<div class="wrap">
+ <div class="hd"><h1>기억 사진관</h1><div class="hearts" id="hearts"></div></div>
+ <div class="info"><span id="lv">사진 1번</span><button class="albtn" id="alb">앨범</button><span id="best">최고 기록 0번</span></div>
+ <svg class="lamp" viewBox="0 0 70 26" aria-hidden="true"><path d="M35 0 V6" stroke="#222" stroke-width="2"/><path d="M20 18 Q35 2 50 18Z" fill="#2a1a1a"/><ellipse cx="35" cy="19" rx="9" ry="5" fill="#ff4a3a"/><ellipse cx="35" cy="19" rx="30" ry="8" fill="rgba(255,60,40,.18)"/></svg>
+
+<style>
+.polar{position:relative;background:var(--paper);padding:12px 12px 46px;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.5);transform:rotate(-1deg);margin-top:4px}
+.pic{position:relative;aspect-ratio:1;background:linear-gradient(#cfe7f2,#e9f4e6 62%,#bfe0a8 62%,#a9d48f);border-radius:2px;overflow:hidden;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.cell{position:relative;display:flex;align-items:center;justify-content:center}
+.cell img{width:84%;height:84%;object-fit:contain}
+.cell.ok::after,.cell.miss::after,.cell.bad::after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid #2ea85a;animation:ring .3s}
+.cell.miss::after{border-color:#e0352b;border-style:dashed}
+.cell.bad::after{border:0;inset:30%;border-radius:0;background:linear-gradient(45deg,transparent 42%,#e0352b 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#e0352b 42% 58%,transparent 58%)}
+@keyframes ring{from{transform:scale(1.6);opacity:0}}
+.cap{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-family:Jua;font-size:18px;color:#5a3a34}
+.timer{position:absolute;left:12px;right:12px;top:-10px;height:6px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--gold);width:0}
+.dev{position:absolute;inset:12px 12px 46px;background:#2a0d0e;display:none;align-items:center;justify-content:center;font-family:Jua;font-size:22px;color:#ff8a70}
+.dev.on{display:flex;animation:fade .9s}
+@keyframes fade{from{background:#fff;color:#fff}30%{background:#2a0d0e}}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:rotate(-1deg) translateX(-8px)}75%{transform:rotate(-1deg) translateX(8px)}}
+.msg{text-align:center;margin:16px 0 8px;font-family:Jua;font-size:19px;min-height:29px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tools button{min-height:52px;border-radius:14px;background:rgba(255,255,255,.12);font-family:Jua;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}.ti{width:28px;height:28px}
+.tools button.main{background:linear-gradient(#ffd27a,#e8a13a);color:#3a1416;box-shadow:0 4px 0 #9a5f17}
+.tools button:disabled{opacity:.35}
+.note{text-align:center;color:var(--mute);font-size:12px;opacity:.75;margin-top:12px}
+</style>
+ <div class="polar" id="polar">
+  <div class="timer"><i id="bar"></i></div>
+  <div class="pic" id="pic"></div>
+  <div class="dev" id="dev">찰칵! 현상 중…</div>
+  <div class="cap" id="cap">잘 기억해 두세요</div>
+ </div>
+ <p class="msg" id="msg"></p>
+ <div class="tools"><button id="peek"><img class="ti" src="img/ui_hint.webp" alt="">광고 보고 다시 보기</button><button class="main" id="go">사진 찍기 시작</button></div>
+ <style>
+.albtn{font-family:Jua;font-size:14px;background:rgba(255,255,255,.14);border-radius:99px;padding:2px 14px;color:var(--gold)}
+.pic{background-size:cover;background-position:center}
+.pic .cell img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.albm{position:fixed;inset:0;z-index:9;background:rgba(20,6,8,.92);display:none;overflow:auto;padding:16px}.albm.on{display:block}
+.albm .in{max-width:480px;margin:0 auto;text-align:center}.albm h2{font:400 28px Jua;color:var(--gold);margin:4px 0}.albm p{color:var(--mute)}
+.ag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ap{background:var(--paper);padding:5px 5px 4px;border-radius:4px;transform:rotate(var(--r,-2deg));box-shadow:0 6px 14px rgba(0,0,0,.4)}.ap:nth-child(2n){--r:2deg}
+.ap b{display:block;font:400 11px Jua;color:#5a3a34;margin-top:3px}
+.apic{aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(#cfe7f2,#e9f4e6 62%,#a9d48f 62%);background-size:cover}.apic i{display:grid;place-items:center}.apic img{width:80%;height:80%;object-fit:contain}
+.albm button{width:100%;min-height:52px;margin-top:16px;border-radius:14px;font:400 18px Jua;background:linear-gradient(#ffd27a,#e8a13a);color:#3a1416}
+</style>
+<div class="albm" id="albm"><div class="in" id="albw"></div></div>
+ <p class="note">시제품: '다시 보기'는 광고 없이 한 판에 한 번 원래 사진을 1.5초 보여 줘요.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COL=['#ef4b4b','#3b7ddd','#f5c23e','#3fae6a','#9a5fd6','#f08a3a'];
+const ITEMS=[
+ c=>`<rect x="44" y="58" width="12" height="34" rx="3" fill="#8a5a3b"/><circle cx="50" cy="42" r="30" fill="${c}"/><circle cx="40" cy="34" r="8" fill="rgba(255,255,255,.3)"/>`,
+ c=>`<rect x="20" y="44" width="60" height="46" rx="4" fill="${c}"/><path d="M12 48 L50 14 L88 48Z" fill="#5a3a34"/><rect x="42" y="62" width="16" height="28" rx="3" fill="#fff3dc"/><rect x="26" y="54" width="12" height="12" fill="#fff3dc"/>`,
+ c=>`<path d="M50 70 Q46 82 52 96" stroke="#666" stroke-width="2" fill="none"/><ellipse cx="50" cy="40" rx="24" ry="30" fill="${c}"/><path d="M46 69 L54 69 L50 74Z" fill="${c}"/><ellipse cx="41" cy="28" rx="6" ry="10" fill="rgba(255,255,255,.4)"/>`,
+ c=>`<path d="M12 52 A38 38 0 0 1 88 52 Q78 46 69 52 Q59 46 50 52 Q41 46 31 52 Q22 46 12 52Z" fill="${c}"/><path d="M50 52 V84 Q50 92 42 90" stroke="#5a3a34" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ c=>`<path d="M50 56 V94" stroke="#3a8a4a" stroke-width="5"/><path d="M50 80 Q36 70 34 82 Q44 86 50 80" fill="#3fae6a"/>${[0,72,144,216,288].map(a=>`<circle cx="${50+16*Math.sin(a*Math.PI/180)}" cy="${40-16*Math.cos(a*Math.PI/180)}" r="13" fill="${c}"/>`).join('')}<circle cx="50" cy="40" r="10" fill="#ffe27a"/>`,
+ c=>`<rect x="38" y="54" width="24" height="36" rx="8" fill="#f3e3c3"/><path d="M12 58 Q14 18 50 16 Q86 18 88 58Z" fill="${c}"/><circle cx="34" cy="40" r="6" fill="#fff"/><circle cx="58" cy="30" r="5" fill="#fff"/><circle cx="70" cy="48" r="5" fill="#fff"/>`,
+ c=>`<path d="M50 4 V16" stroke="#333" stroke-width="3"/><rect x="34" y="14" width="32" height="8" rx="3" fill="#3a2a22"/><rect x="26" y="22" width="48" height="56" rx="20" fill="${c}"/><path d="M38 24 V76 M50 22 V78 M62 24 V76" stroke="rgba(0,0,0,.18)" stroke-width="2"/><rect x="34" y="78" width="32" height="8" rx="3" fill="#3a2a22"/><path d="M50 86 V96" stroke="#e0352b" stroke-width="3"/>`,
+ c=>`<path d="M40 24 Q34 16 40 8 M54 24 Q48 16 54 8" stroke="#bbb" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="22" y="32" width="46" height="54" rx="8" fill="${c}"/><path d="M68 44 Q86 44 86 58 Q86 72 68 72" stroke="${c}" stroke-width="8" fill="none"/><rect x="28" y="38" width="8" height="40" rx="4" fill="rgba(255,255,255,.3)"/>`,
+ c=>`<path d="M72 50 L94 32 L94 68Z" fill="${c}"/><ellipse cx="46" cy="50" rx="34" ry="24" fill="${c}"/><circle cx="30" cy="44" r="6" fill="#fff"/><circle cx="29" cy="44" r="3" fill="#222"/><path d="M44 36 Q52 50 44 64" stroke="rgba(0,0,0,.2)" stroke-width="3" fill="none"/>`,
+ c=>`<path d="M50 6 L61 37 L94 38 L68 58 L77 90 L50 71 L23 90 L32 58 L6 38 L39 37Z" fill="${c}" stroke="rgba(0,0,0,.15)" stroke-width="2"/><circle cx="42" cy="50" r="3" fill="#222"/><circle cx="58" cy="50" r="3" fill="#222"/>`,
+ c=>`<path d="M20 46 L24 12 L42 30Z" fill="${c}"/><path d="M80 46 L76 12 L58 30Z" fill="${c}"/><circle cx="50" cy="56" r="34" fill="${c}"/><circle cx="38" cy="52" r="4" fill="#222"/><circle cx="62" cy="52" r="4" fill="#222"/><path d="M46 62 L54 62 L50 66Z" fill="#f6a8b0"/><path d="M16 62 L32 64 M84 62 L68 64" stroke="#333" stroke-width="1.5"/>`,
+ c=>`<rect x="16" y="40" width="68" height="50" rx="5" fill="${c}"/><rect x="12" y="30" width="76" height="14" rx="4" fill="${c}" stroke="rgba(0,0,0,.15)" stroke-width="2"/><rect x="45" y="30" width="10" height="60" fill="#fff6cf"/><path d="M50 30 Q36 12 30 22 Q34 30 50 30 Q64 12 70 22 Q66 30 50 30" fill="#fff6cf"/>`];
+const FILES=['tree','house','balloon','umbrella','flower','mushroom','lantern','cup','fish','star','catface','gift'],HUES=[0,60,125,185,245,305];
+const NAMES=['나무','집','풍선','우산','꽃','버섯','등불','컵','물고기','별','고양이','선물'];
+const TH=[{n:'사진관',bg:null,it:FILES.map(f=>'ph_'+f)},
+ {n:'봄 소풍',bg:'th_spring',it:['sakura','butterfly','sprout','basket','kite','tulip','ladybug','bike','strawberry','birdhouse','rainbow','chick'].map(f=>'it_'+f)},
+ {n:'바닷가',bg:'th_beach',it:['shell','starfish','crab','beachball','parasol','sandcastle','surfboard','watermelon','gull','tube','lighthouse','sunglasses'].map(f=>'it_'+f)},
+ {n:'겨울 마을',bg:'th_winter',it:['snowman','mittens','beanie','sled','tangerine','sweetpotato','snowflake','xmastree','bungeoppang','wreath','ski','hoppang'].map(f=>'it_'+f)},
+ {n:'밤 축제',bg:'th_festival',it:['lantern2','firework','cottoncandy','pinwheel','mask','fan','drum','top','lotus','lollipop','goldfish','balloons'].map(f=>'it_'+f)}];
+const thOf=l=>l<=3?0:Math.floor((l-1)/3)%5;let TT=TH[0];
+const src=x=>TT===TH[0]?(x.c<3?`${TT.it[x.t]}_${x.c}`:TT.it[x.t]):TT.it[x.t];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const R=n=>Math.random()*n|0,sh=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let lvl=1,hearts=3,best=store.get('photo_best',0),scene,mod,changes,found,phase='idle',peek=false;
+let ac;function snd(f,d,t='triangle',v=.15){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)}catch(e){}}
+function shutter(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.25;s.buffer=b;s.connect(g).connect(ac.destination);s.start()}catch(e){}}
+
+const heart=on=>`<img src="img/ui_heart${on?'':'_empty'}.webp" alt="" style="width:28px;height:26px">`;
+function hud(){$('hearts').innerHTML=[0,1,2].map(i=>heart(i<hearts)).join('');$('lv').textContent=`사진 ${lvl}번`;$('best').textContent=`최고 기록 ${best}번`}
+const item=()=>({t:R(12),c:TT===TH[0]?R(4):0,s:0,f:R(2),n:1,dx:R(13)-6,dy:R(13)-6,r:R(17)-8});
+
+function makeLevel(){
+ TT=TH[thOf(lvl)];$('pic').style.backgroundImage=TT.bg?`url(img/${TT.bg}.webp)`:'';
+ const n=Math.min(4+lvl,13),k=lvl<5?1:lvl<12?2:3;
+ scene=Array(16).fill(null);sh([...Array(16).keys()]).slice(0,n).forEach(i=>scene[i]=item());
+ mod=scene.map(x=>x&&{...x});changes=[];found=new Set();const used=new Set();
+ const filled=()=>sh([...Array(16).keys()].filter(i=>scene[i]&&mod[i]&&!used.has(i)));
+ const empty=()=>sh([...Array(16).keys()].filter(i=>!scene[i]&&!mod[i]&&!used.has(i)));
+ while(changes.length<k){
+  const TY=['remove','add','swap','move','size','flip','count'].concat(TT===TH[0]?['color','color']:[]).filter(x=>lvl>=4||!['size','flip','count'].includes(x));
+  const t=TY[R(TY.length)];const f=filled(),e=empty();
+  if(t==='color'&&f.length){const i=f[0];let c;do c=R(4);while(c===mod[i].c);mod[i].c=c;changes.push({cells:[i],t})}
+  else if(t==='size'&&f.length){const i=f[0];mod[i].s=1-mod[i].s;changes.push({cells:[i],t})}
+  else if(t==='flip'&&f.length){const i=f[0];mod[i].f=1-mod[i].f;changes.push({cells:[i],t})}
+  else if(t==='count'&&f.length){const i=f[0];mod[i].n=3-mod[i].n;changes.push({cells:[i],t})}
+  else if(t==='remove'&&f.length>2){const i=f[0];mod[i]=null;changes.push({cells:[i],t})}
+  else if(t==='add'&&e.length){const i=e[0];mod[i]=item();changes.push({cells:[i],t})}
+  else if(t==='swap'&&f.length){const i=f[0];let x;do x=R(12);while(x===mod[i].t);mod[i].t=x;changes.push({cells:[i],t})}
+  else if(t==='move'&&f.length&&e.length){const i=f[0],j=e[0];mod[j]=mod[i];mod[i]=null;changes.push({cells:[i,j],t})}
+  else continue;
+  changes[changes.length-1].cells.forEach(c=>used.add(c))}
+}
+function paint(arr,marks={}){
+ const im=(x,st)=>`<img src="img/${src(x)}.webp" alt="" style="${st}transform:translate(${x.dx}%,${x.dy}%) rotate(${x.r}deg) scale(${x.s?.6:1}) scaleX(${x.f?-1:1})">`;
+ $('pic').innerHTML=arr.map((x,i)=>`<div class="cell ${marks[i]||''}" data-i="${i}">${x?(x.n===2?im(x,'position:absolute;left:-2%;top:-2%;width:62%;height:62%;')+im(x,'position:absolute;right:-2%;bottom:-2%;width:62%;height:62%;'):im(x,'')):''}</div>`).join('')}
+function marks(){const m={};changes.forEach((c,ci)=>{if(found.has(ci))c.cells.forEach(i=>m[i]='ok')});return m}
+
+function startLevel(){
+ makeLevel();hud();phase='show';paint(scene);$('lv').textContent=`사진 ${lvl}번 · ${TT.n}`;
+ const t=Math.max(2.5,5.5-lvl*.15);$('cap').textContent=`잘 기억해 두세요 · ${t.toFixed(1)}초`;
+ $('msg').textContent=`물건 ${scene.filter(Boolean).length}개를 기억하세요!`;
+ $('go').disabled=true;$('peek').disabled=true;
+ const b=$('bar');b.style.transition='none';b.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition=`width ${t}s linear`;b.style.width='0%'}));
+ setTimeout(()=>{shutter();$('dev').classList.add('on');phase='dev';
+  setTimeout(()=>{$('dev').classList.remove('on');phase='find';paint(mod,marks());
+   $('cap').textContent=`바뀐 곳 ${changes.length}군데를 찾아요`;$('msg').textContent='무엇이 달라졌을까요?';$('peek').disabled=peek},900)},t*1000)}
+
+$('pic').addEventListener('click',e=>{
+ if(phase!=='find')return;const c=e.target.closest('.cell');if(!c)return;const i=+c.dataset.i;
+ const ci=changes.findIndex(ch=>ch.cells.includes(i));
+ if(ci>=0){if(found.has(ci))return;found.add(ci);snd(660+found.size*120,.2);
+  const ch=changes[ci],what={size:'크기가 바뀌었어요',flip:'방향이 뒤집혔어요',count:'개수가 바뀌었어요',color:'색이 바뀌었어요',remove:'사라졌어요',add:'새로 생겼어요',swap:'다른 물건으로 바뀌었어요',move:'자리를 옮겼어요'}[ch.t];
+  $('msg').textContent='맞아요! '+what;paint(mod,marks());
+  if(found.size===changes.length){phase='clear';window.BV&&BV.celebrate&&BV.celebrate();try{parent.postMessage({type:'brain',g:'photo',coins:5+lvl,stamp:true,perf:Math.min(100,25+lvl*6)},'*')}catch(e){};snd(880,.3);setTimeout(()=>snd(1175,.4),150);
+   const al=store.get('photo_album',[]);al.unshift({l:lvl,th:TH.indexOf(TT),a:mod});store.set('photo_album',al.slice(0,24));
+   best=Math.max(best,lvl);store.set('photo_best',best);lvl++;hud();if(thOf(lvl)!==thOf(lvl-1))setTimeout(()=>{$('cap').textContent=`다음은 ${TH[thOf(lvl)].n} 사진!`},900);
+   $('cap').textContent='완벽한 기억력!';$('msg').textContent='다 찾았어요! 다음 사진으로 가요';$('go').textContent='다음 사진';$('go').disabled=false;$('peek').disabled=true}}
+ else{hearts--;snd(150,.3,'sawtooth',.08);hud();const m=marks();m[i]='bad';paint(mod,m);
+  const p=$('polar');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');
+  setTimeout(()=>{if(phase==='find')paint(mod,marks())},600);
+  if(hearts<=0){phase='over';const mm=marks();changes.forEach((c,ci)=>{if(!found.has(ci))c.cells.forEach(x=>mm[x]='miss')});setTimeout(()=>paint(mod,mm),620);
+   $('cap').textContent=`사진 ${lvl-1}번까지 기억했어요`;$('msg').textContent='하트를 다 썼어요. 빨간 점선이 바뀐 곳이에요';
+   $('go').textContent='처음부터 다시';$('go').disabled=false;$('peek').disabled=true;[523,440,349].forEach((f,k)=>setTimeout(()=>snd(f,.25),k*140))}
+  else $('msg').textContent='거기는 그대로예요!'}
+});
+function album(){const al=store.get('photo_album',[]),keep=TT;
+ const h=al.map(p=>{TT=TH[p.th];return`<div class="ap"><div class="apic" style="${TT.bg?`background-image:url(img/${TT.bg}.webp)`:''}">${p.a.map(x=>`<i>${x?`<img src="img/${src(x)}.webp" alt="" style="transform:scale(${x.s?.6:1}) scaleX(${x.f?-1:1})">`:''}</i>`).join('')}</div><b>사진 ${p.l}번 · ${TT.n}</b></div>`}).join('');TT=keep;
+ $('albw').innerHTML=`<h2>추억 앨범</h2><p>다 맞힌 사진이 여기 모여요 (최근 24장)</p><div class="ag">${h||'<p>아직 사진이 없어요. 첫 사진을 맞혀 봐요!</p>'}</div><button id="alc">닫기</button>`;$('albm').classList.add('on');$('alc').onclick=()=>$('albm').classList.remove('on')}
+$('alb').onclick=album;
+$('peek').onclick=()=>{if(phase!=='find'||peek)return;peek=true;$('peek').disabled=true;phase='peek';paint(scene);$('cap').textContent='원래 사진이에요';
+ setTimeout(()=>{phase='find';paint(mod,marks());$('cap').textContent=`바뀐 곳 ${changes.length}군데를 찾아요`},1500)};
+$('go').onclick=()=>{if(phase==='over'||phase==='idle'){lvl=1;hearts=3;peek=false}$('go').textContent='사진 찍기 시작';startLevel()};
+hud();scene=Array(16).fill(null);[0,5,10,15,6,9].forEach(i=>scene[i]=item());paint(scene);
+$('msg').textContent='사진을 보고 기억한 뒤, 바뀐 곳을 찾아요';$('peek').disabled=true;
+}
+</script>
+<script src="common.js" data-game="photo"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숫자 연금술</title>
+<meta name="claude:search" content="숫자 연금술은 숫자 구슬을 더하기, 빼기, 곱하기, 나누기로 합쳐 플라스크에 적힌 목표 숫자를 만드는 모바일 두뇌 계산 퍼즐 게임 시제품입니다. 단계가 오를수록 구슬과 목표 숫자가 커지고, 모든 구슬을 쓰면 별 3개를 받습니다. 어두운 연금술 공방에서 빛나는 구슬이 합쳐지는 24 게임류 수학 퍼즐입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE 신비로운 밤의 연금술 공방 / IDEA 목표가 적힌 플라스크와 합쳐지는 마법 구슬 / PICTURE 플라스크 + 구슬 판
+   COLOUR 깊은 청록 + 구리 + 빛나는 구슬 / TYPE Jua 숫자·제목 + Gowun Dodum 안내 / LAYOUT 한 열 모바일 */
+:root{color-scheme:dark;--bg:#0c2a30;--deep:#071b1f;--cu:#e0894a;--cu2:#ffc58f;--ink:#eaf6f2;--mute:#8fb5ad}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(rgba(7,27,31,.55),rgba(7,27,31,.8)),url(img/bg_alchemy.webp) center/cover fixed,var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.j{font-family:Jua,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:520px;margin:0 auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.hd h1{margin:0;font:400 28px/1.05 Jua,sans-serif;color:var(--cu2)}
+.lv{font-family:Jua;font-size:15px;background:rgba(255,255,255,.08);padding:5px 12px;border-radius:99px}
+.flask{position:relative;height:210px;margin-top:6px}
+.flask .fl{position:absolute;left:50%;top:0;height:200px;transform:translateX(-50%);filter:drop-shadow(0 0 24px rgba(160,255,230,.45))}
+.flask .cd{position:absolute;right:4%;bottom:-6px;height:86px;opacity:.95}
+.tg{position:absolute;left:0;right:0;top:116px;text-align:center;font:400 56px/1 Jua,sans-serif;color:#fff;text-shadow:0 0 18px rgba(120,255,220,.8),0 3px 0 #0a4a44}
+.tl{position:absolute;left:4%;top:8px;text-align:left;font-size:13px;color:#d8fff4;max-width:30%;font-family:Jua}
+.bub{animation:up 2.6s infinite ease-in}
+@keyframes up{from{transform:translateY(0);opacity:.8}to{transform:translateY(-60px);opacity:0}}
+</style>
+<div class="wrap">
+ <div class="hd"><h1>숫자 연금술</h1><button class="lv" id="lv">단계 1 · 목록</button></div>
+ <div class="flask">
+  <img class="fl" src="img/p_flask.webp" alt=""><img class="cd" src="img/p_cauldron.webp" alt="">
+  <div class="tl">이 숫자를 만들어요</div><div class="tg" id="tg">24</div>
+ </div>
+</div>
+
+<style>
+.board{max-width:520px;margin:0 auto;padding:0 16px}
+.orbs{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;min-height:190px;align-content:center;padding:12px;border-radius:24px;background:rgba(0,0,0,.18);border:1px solid rgba(224,137,74,.25)}
+.orb{position:relative;width:82px;height:82px;border-radius:50%;background:center/contain no-repeat;font:400 30px/1 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .25s,opacity .25s;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 -6px 12px rgba(0,0,0,.25)}
+.orb::before{display:none}
+.orb::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px dashed transparent}
+.orb.sel{transform:scale(1.12)}.orb.sel::after{border-color:var(--cu2);animation:spin 4s linear infinite}
+.orb.hint::after{border-color:#7dffd9;animation:spin 2s linear infinite}
+.orb.pop{animation:pop .4s}
+.orb.win{animation:glow 1s infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.2)}}
+@keyframes glow{to{box-shadow:0 0 30px 8px rgba(125,255,217,.8)}}
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.ops button{min-height:70px;border-radius:18px;background:rgba(255,240,220,.1);box-shadow:none;display:grid;place-items:center}.ops img{height:62px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35));transition:transform .15s}
+.ops button.on{background:rgba(255,197,143,.35);box-shadow:0 0 0 3px var(--cu2) inset}.ops button.on img{transform:scale(1.12) translateY(-2px)}
+.ops button.hint{outline:3px solid #7dffd9}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.tools button{min-height:52px;border-radius:14px;background:rgba(255,255,255,.1);font-family:Jua;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}.ti{width:30px;height:30px}
+.msg{text-align:center;color:var(--mute);font-size:14px;margin:12px 0 4px;min-height:21px}
+.note{text-align:center;color:var(--mute);font-size:12px;opacity:.7;padding-bottom:24px}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-80px);background:#fff;color:#0c2a30;padding:10px 18px;border-radius:99px;font-family:Jua;transition:transform .3s;z-index:9;white-space:nowrap}
+.toast.on{transform:translate(-50%,0)}
+</style>
+<div class="board">
+ <div class="orbs" id="orbs"></div>
+ <p class="msg" id="msg">구슬 하나 → 기호 → 다른 구슬 순서로 눌러 합쳐요</p>
+ <div class="ops" id="ops"><button data-op="+" aria-label="더하기"><img src="img/p_op_plus.webp" alt=""></button><button data-op="-" aria-label="빼기"><img src="img/p_op_minus.webp" alt=""></button><button data-op="×" aria-label="곱하기"><img src="img/p_op_times.webp" alt=""></button><button data-op="÷" aria-label="나누기"><img src="img/p_op_div.webp" alt=""></button></div>
+ <div class="tools"><button id="undo"><img class="ti" src="img/ui_undo.webp" alt="">되돌리기</button><button id="reset"><img class="ti" src="img/ui_retry.webp" alt="">처음부터</button><button id="hint"><img class="ti" src="img/ui_hint.webp" alt="">광고 힌트</button></div>
+ <p class="note">시제품: 힌트는 광고 없이 바로 보여요 · 모든 구슬을 다 쓰면 별 3개</p>
+</div>
+<style>
+.lvls{position:fixed;inset:0;z-index:7;overflow:auto;display:none;padding:16px 16px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% 0%,#164149,var(--bg) 55%,var(--deep))}
+.lvls.on{display:block}
+.lvls .in{max-width:520px;margin:0 auto}
+.lvls h2{margin:4px 0 2px;font:400 28px/1.05 Jua,sans-serif;color:var(--cu2)}
+.prog{margin:0;color:var(--mute)}
+.cont{display:block;width:100%;min-height:58px;margin:14px 0;border-radius:18px;font:400 20px Jua,sans-serif;background:linear-gradient(#f2a467,#b8673a);box-shadow:0 5px 0 #6d3a1d}
+.pg{display:flex;justify-content:space-between;align-items:center;font-family:Jua;margin-bottom:10px}
+.pg button{min-height:44px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.1);font-family:Jua}
+.pg button:disabled{opacity:.3}
+.lg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lt{aspect-ratio:1;border-radius:50%;font:400 19px/1.1 Jua,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.1)}
+.lt small{font-size:9px;color:#ffc94d;letter-spacing:1px}
+.lt.clr{background:radial-gradient(circle at 35% 30%,#5fe0c4,#137a6c);border-color:#7dffd9}
+.lt.cur{background:radial-gradient(circle at 35% 30%,#ffd29a,#b8673a);border-color:var(--cu2);animation:gl2 1s infinite alternate}
+@keyframes gl2{to{box-shadow:0 0 18px 4px rgba(255,197,143,.7)}}
+.lt.lock{opacity:.3}
+.lv{color:var(--ink)}
+</style>
+<style>
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-4px 0 14px}
+.modes button{min-height:56px;border-radius:16px;font:400 17px Jua,sans-serif;background:rgba(255,255,255,.1);border:2px solid rgba(255,197,143,.35);display:flex;align-items:center;justify-content:center;gap:6px}.modes img{height:34px}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;padding:14px 10px;border-radius:18px;background:linear-gradient(transparent 46%,#6d3a1d 46% 50%,transparent 50% 96%,#6d3a1d 96%),rgba(0,0,0,.25)}
+.shelf div{text-align:center;font-size:11px;color:var(--mute)}.shelf img{height:70px;object-fit:contain;display:block;margin:0 auto 2px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.shelf .no img{filter:brightness(0) opacity(.35)}
+.newp{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;font-family:Jua;color:#7dffd9}.newp img{height:76px;animation:pop .6s}
+.tbar{position:fixed;left:0;right:0;top:0;height:8px;z-index:6;background:rgba(0,0,0,.3);display:none}.tbar.on{display:block}.tbar i{display:block;height:100%;background:linear-gradient(90deg,#7dffd9,#ffc58f);transition:width .25s linear}
+.tah{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:6;font:400 18px Jua;background:rgba(0,0,0,.4);padding:4px 12px;border-radius:99px;display:none}.tah.on{display:block}
+.puff{position:fixed;width:30px;height:30px;border-radius:50%;pointer-events:none;z-index:5;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(200,240,255,.4) 55%,transparent 70%);animation:puff .8s ease-out forwards}
+@keyframes puff{to{transform:translate(var(--dx),var(--dy)) scale(3);opacity:0}}
+.spk{position:absolute;width:10px;height:10px;pointer-events:none;background:radial-gradient(#fff,#ffe58a 40%,transparent 70%);animation:spk 1s ease-out forwards}
+@keyframes spk{0%{transform:scale(0)}40%{transform:scale(1.6)}to{transform:translate(var(--dx),var(--dy)) scale(0)}}
+.flask{position:relative}
+</style>
+<div class="tbar" id="tbar"><i id="tbi"></i></div><div class="tah" id="tah"></div>
+<div class="lvls" id="lvls"><div class="in"><h2>단계 선택</h2><p class="prog" id="prog"></p><button class="cont" id="cont"></button><div class="modes"><button id="ta"><img src="img/ui_hint.webp" alt="">60초 도전</button><button id="dex"><img src="img/potion0.webp" alt="">물약 도감</button></div><div class="pg"><button id="pp">이전</button><span id="pgt"></span><button id="pn">다음</button></div><div class="lg" id="lg"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(3,14,16,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
+.modal.on{display:flex}
+.sheet{background:#123a40;border:2px solid var(--cu);border-radius:24px;max-width:380px;width:100%;padding:22px 18px;text-align:center;animation:pop .35s}
+.sheet h2{margin:0;font:400 30px/1.1 Jua,sans-serif;color:var(--cu2)}
+.stars{display:flex;justify-content:center;gap:8px;margin:14px 0}
+.stars svg{width:58px;height:58px}
+.sheet p{margin:0 0 12px;color:var(--mute)}
+.sheet button{width:100%;min-height:52px;border-radius:16px;font-family:Jua;font-size:19px;background:linear-gradient(#f2a467,#b8673a);box-shadow:0 4px 0 #6d3a1d;margin-top:6px}
+.sheet button.alt{background:rgba(255,255,255,.1);box-shadow:none}
+</style>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const OPS=['+','-','×','÷'];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function apply(a,b,o){if(o==='+')return a+b;if(o==='-')return a>b?a-b:null;if(o==='×')return a*b;return b>0&&a%b===0?a/b:null}
+function gen(L,sd){
+ const r=rng((sd??L)*7919+13),n=L<=5?3:L<=20?4:5,maxT=L<=5?40:L<=20?120:300;
+ for(;;){
+  const nums=Array.from({length:n},()=>1+(r()*9|0)+(L>12&&r()<.25?5+(r()*6|0):0));
+  let a=nums.slice(),ok=true;
+  while(a.length>1){const i=r()*a.length|0;let j=r()*(a.length-1)|0;if(j>=i)j++;
+   const o=OPS[r()*4|0];let x=a[i],y=a[j];if(o==='-'&&x<y)[x,y]=[y,x];
+   const v=apply(x,y,o);if(v==null||v>maxT||(o==='×'&&(x===1||y===1))||(o==='÷'&&y===1)){ok=false;break}
+   a=a.filter((_,k)=>k!==i&&k!==j);a.push(v)}
+  if(ok&&a[0]>=10&&!nums.includes(a[0]))return{nums,t:a[0]}
+ }
+}
+function solve(v,t){if(v.includes(t))return[];if(v.length<2)return null;
+ for(let i=0;i<v.length;i++)for(let j=0;j<v.length;j++){if(i===j)continue;for(const o of OPS){const r=apply(v[i],v[j],o);if(r==null)continue;
+  const s=solve(v.filter((_,k)=>k!==i&&k!==j).concat(r),t);if(s)return[[i,j,o],...s]}}return null}
+
+let level=store.get('alc_level',1),stars=store.get('alc_stars',{}),G,orbs,hist,selA=null,op=null,hinted=false,uid=0,busy=false;
+let ac;function snd(f,d,t='sine',v=.15){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*1.5,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)}catch(e){}}
+const hue=v=>(v*47+180)%360;
+
+function start(){G=gen(level);orbs=G.nums.map(v=>({id:uid++,v}));hist=[];selA=null;op=null;hinted=false;busy=false;
+ $('tg').textContent=G.t;$('lv').textContent=`단계 ${level} · 목록`;
+ $('msg').textContent='구슬 하나 → 기호 → 다른 구슬 순서로 눌러 합쳐요';draw()}
+function draw(popId){
+ $('orbs').innerHTML=orbs.map(o=>{const h=hue(o.v);return`<button class="orb${o.id===selA?' sel':''}${o.id===popId?' pop':''}${o.v===G.t?' win':''}" data-id="${o.id}" style="background-image:url(img/p_orb${o.v%6}.webp)">${o.v}</button>`}).join('');
+ document.querySelectorAll('.ops button').forEach(b=>b.classList.toggle('on',b.dataset.op===op))}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1700)}
+function clearHint(){document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'))}
+
+$('orbs').addEventListener('click',e=>{const b=e.target.closest('.orb');if(!b||busy)return;const id=+b.dataset.id;clearHint();
+ if(selA===null||op===null||selA===id){selA=selA===id?null:id;op=null;snd(500,.08);draw();
+  $('msg').textContent=selA===null?'구슬을 골라요':'이제 기호를 눌러요';return}
+ merge(selA,id,op)});
+$('ops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;clearHint();
+ if(selA===null){toast('먼저 구슬을 골라요');return}op=op===b.dataset.op?null:b.dataset.op;snd(700,.06,'triangle',.1);draw();
+ $('msg').textContent=op?'합칠 다른 구슬을 눌러요':'이제 기호를 눌러요'});
+function merge(a,b,o){
+ const A=orbs.find(x=>x.id===a),B=orbs.find(x=>x.id===b),r=apply(A.v,B.v,o);
+ if(r==null){snd(160,.25,'sawtooth',.08);toast(o==='-'?'큰 수에서 작은 수를 빼야 해요':'나눠떨어지지 않아요');return}
+ hist.push(orbs.map(x=>({...x})));busy=true;
+ const ea=document.querySelector(`.orb[data-id="${a}"]`),eb=document.querySelector(`.orb[data-id="${b}"]`),ra=ea.getBoundingClientRect(),rb=eb.getBoundingClientRect();
+ ea.style.transform=`translate(${rb.left-ra.left}px,${rb.top-ra.top}px) scale(.6)`;ea.style.opacity='.2';setTimeout(()=>puff(rb.left+rb.width/2,rb.top+rb.height/2),200);
+ setTimeout(()=>{const n={id:uid++,v:r};const ib=orbs.indexOf(B);orbs[ib]=n;orbs=orbs.filter(x=>x!==A);selA=null;op=null;busy=false;
+  snd(300+Math.min(r,300)*3,.3);draw(n.id);$('msg').textContent=`${A.v} ${o==='-'?'−':o} ${B.v} = ${r}`;
+  if(orbs.some(x=>x.v===G.t))setTimeout(win,500)},260)}
+
+const PN=['사랑의 물약','별빛 물약','달밤 물약','버섯 물약','물방울 물약','사과 물약','보석 물약','구름 물약','불꽃 물약','새싹 물약','해마 물약','왕관 물약'];
+const potOf=L=>L%5===0&&L<=60?L/5-1:-1;
+function puff(x,y){for(let i=0;i<7;i++){const p=document.createElement('i');p.className='puff';p.style.left=x-15+'px';p.style.top=y-15+'px';p.style.setProperty('--dx',(Math.random()*80-40)+'px');p.style.setProperty('--dy',(-20-Math.random()*50)+'px');document.body.appendChild(p);setTimeout(()=>p.remove(),850)}}
+function sparkle(){const f=document.querySelector('.flask');if(!f)return;for(let i=0;i<14;i++){const p=document.createElement('i');p.className='spk';p.style.left=40+Math.random()*20+'%';p.style.top=30+Math.random()*30+'%';p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--dy',(Math.random()*-90)+'px');p.style.animationDelay=Math.random()*.3+'s';f.appendChild(p);setTimeout(()=>p.remove(),1400)}}
+function showDex(){const un=store.get('alc_level',1);$('sheet').innerHTML=`<h2>물약 도감</h2><p>5단계마다 새 물약이 생겨요 · ${PN.filter((_,i)=>un>(i+1)*5).length} / 12</p><div class="shelf">${PN.map((n,i)=>{const ok=un>(i+1)*5;return`<div class="${ok?'':'no'}"><img src="img/potion${i}.webp" alt="">${ok?n:(i+1)*5+'단계'}</div>`}).join('')}</div><button id="cl">닫기</button>`;$('modal').classList.add('on');$('cl').onclick=()=>$('modal').classList.remove('on')}
+let TA=null;
+function taStart(){$('lvls').classList.remove('on');TA={end:performance.now()+60000,n:0,seed:Date.now()%100000};taNext();$('tbar').classList.add('on');$('tah').classList.add('on');taTick()}
+function taNext(){const r=rng(TA.seed+TA.n*31);level=Math.min(40,3+TA.n*3)+(r()*3|0);G=gen(level,TA.seed*7+TA.n*1013+5000);orbs=G.nums.map(v=>({id:uid++,v}));hist=[];selA=null;op=null;busy=false;$('tg').textContent=G.t;$('lv').textContent=`60초 도전 · ${TA.n}개`;$('msg').textContent='빨리 빨리! 목표 숫자를 만들면 다음 문제';draw()}
+function taTick(){if(!TA)return;const left=TA.end-performance.now();$('tbi').style.width=Math.max(0,left/600)+'%';$('tah').textContent=Math.ceil(Math.max(0,left)/1000)+'초 · '+TA.n+'개';
+ if(left<=0){const n=TA.n,best=Math.max(store.get('alc_ta',0),n);store.set('alc_ta',best);TA=null;$('tbar').classList.remove('on');$('tah').classList.remove('on');
+  try{parent.postMessage({type:'brain',g:'alchemy',coins:n*5,stamp:n>0,perf:Math.min(100,n*10)},'*')}catch(e){};if(n)window.BV&&BV.celebrate&&BV.celebrate();
+  $('sheet').innerHTML=`<h2>시간 끝!</h2><p style="font:400 46px Jua;color:#7dffd9;margin:10px 0">${n}개</p><p>최고 기록 ${best}개 · 코인 +${n*5}</p><button id="ag">한 번 더</button><button class="alt" id="lst">단계 목록</button>`;$('modal').classList.add('on');
+  $('ag').onclick=()=>{$('modal').classList.remove('on');taStart()};$('lst').onclick=()=>{$('modal').classList.remove('on');level=store.get('alc_level',1);start();showLevels()};return}
+ requestAnimationFrame(taTick)}
+function starSvg(on){return`<img src="img/ui_star${on?'':'_empty'}.webp" alt="" style="width:56px;height:54px;object-fit:contain">`}
+function win(){
+ sparkle();if(TA){TA.n++;snd(1047,.15,'triangle',.12);toast('성공! +1');taNext();return}
+ let s=orbs.length===1?3:2;if(hinted)s=Math.max(1,s-1);
+ try{parent.postMessage({type:'brain',g:'alchemy',coins:10*s,stamp:true,perf:Math.min(100,s*25+Math.min(25,level>>1))},'*')}catch(e){};window.BV&&BV.celebrate&&BV.celebrate();stars[level]=Math.max(stars[level]||0,s);store.set('alc_stars',stars);store.set('alc_level',Math.max(store.get('alc_level',1),level+1));
+ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.25,'triangle',.12),i*110));
+ $('sheet').innerHTML=`<h2>연금 성공!</h2><div class="stars">${[0,1,2].map(i=>starSvg(i<s)).join('')}</div>${potOf(level)>=0&&(store.get('alc_pot',0)<level)?(store.set('alc_pot',level),`<div class="newp"><img src="img/potion${potOf(level)}.webp" alt="">새 물약! ${PN[potOf(level)]}</div>`):''}<p>${s===3?'모든 구슬을 완벽하게 썼어요':orbs.length>1?'남은 구슬까지 다 쓰면 별 3개예요':'힌트 없이 풀면 별 3개예요'}</p><button id="next">다음 단계</button><button class="alt" id="again">이 단계 다시</button><button class="alt" id="lst">단계 목록</button>`;
+ $('modal').classList.add('on');
+ $('next').onclick=()=>{$('modal').classList.remove('on');level++;start()};
+ $('again').onclick=()=>{$('modal').classList.remove('on');start()};$('lst').onclick=()=>{$('modal').classList.remove('on');showLevels()}}
+$('undo').onclick=()=>{if(busy||!hist.length)return;orbs=hist.pop();selA=null;op=null;clearHint();snd(400,.1);draw()};
+$('reset').onclick=()=>{if(busy)return;orbs=G.nums.map(v=>({id:uid++,v}));hist=[];selA=null;op=null;clearHint();draw()};
+$('hint').onclick=()=>{if(busy)return;const s=solve(orbs.map(o=>o.v),G.t);
+ if(!s||!s.length){toast('이 길로는 못 만들어요. 되돌리기를 눌러 봐요');return}
+ hinted=true;const[i,j,o]=s[0];selA=null;op=null;draw();
+ const els=document.querySelectorAll('.orb');els[i].classList.add('hint');els[j].classList.add('hint');
+ document.querySelector(`.ops button[data-op="${o}"]`).classList.add('hint');
+ $('msg').textContent=`빛나는 구슬 ${orbs[i].v} → ${o==='-'?'−':o} → ${orbs[j].v} 순서로 눌러 봐요`;snd(880,.15)};
+let page=0;
+function showLevels(){page=Math.floor((store.get('alc_level',1)-1)/50);renderLv();$('lvls').classList.add('on')}
+function renderLv(){const un=store.get('alc_level',1),tot=Object.values(stars).reduce((a,b)=>a+b,0);
+ $('prog').textContent=`${un-1}단계까지 깼어요 · 별 ${tot}개 · 60초 최고 ${store.get('alc_ta',0)}개`;$('cont').textContent=`${un}단계 이어하기`;
+ $('pgt').textContent=`${page*50+1} ~ ${page*50+50}단계`;$('pp').disabled=page===0;$('pn').disabled=(page+1)*50>=un;
+ let h='';for(let i=page*50+1;i<=page*50+50;i++){const s=stars[i]||0,c=i<un?'clr':i===un?'cur':'lock';h+=`<button class="lt ${c}" data-n="${i}" ${i>un?'disabled':''}>${i}${i<un?`<small>${'★'.repeat(s)}${'☆'.repeat(3-s)}</small>`:''}</button>`}
+ $('lg').innerHTML=h}
+const go=n=>{level=n;$('lvls').classList.remove('on');snd(600,.1);start()};
+$('lg').addEventListener('click',e=>{const b=e.target.closest('.lt');if(b&&!b.disabled)go(+b.dataset.n)});
+$('cont').onclick=()=>go(store.get('alc_level',1));
+$('pp').onclick=()=>{page--;renderLv()};$('pn').onclick=()=>{page++;renderLv()};
+$('lv').onclick=()=>{if(TA)return;showLevels()};$('ta').onclick=taStart;$('dex').onclick=showDex;
+start();showLevels();
+}
+</script>
+<script src="common.js" data-game="alchemy"></script>
+</body>
+</html>
