@@ -208,8 +208,19 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .it span{font-size:13px;color:var(--mute)}
 .it.own{background:#e6f6dd}.it:disabled{opacity:.55}
 .note{font-size:12px;color:#2f5a25;text-align:center;margin-top:12px;opacity:.8}
+.chg{position:fixed;inset:0;z-index:31;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}.chg.on{display:flex}
+.chg .in{background:var(--card);border-radius:22px 22px 0 0;width:100%;max-width:520px;max-height:82vh;overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:chup .3s ease-out}
+@keyframes chup{from{transform:translateY(40px);opacity:0}}
+.chg h3{margin:0;font:900 22px "Noto Sans KR";color:var(--ink)}.chg .cv{color:var(--mute);font-size:13px;margin:4px 0 14px}
+.chg .ent{border-top:1px solid var(--line);padding:12px 0}.chg .ent b{font-weight:800;font-size:16px}.chg .ent time{float:right;color:var(--mute);font-size:12px;margin-top:3px}
+.chg .ent.new b::after{content:"NEW";margin-left:6px;font-size:10px;font-weight:800;color:#fff;background:#ff5a2c;border-radius:6px;padding:2px 5px;vertical-align:2px}
+.chg ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.6}.chg li::marker{color:#ff5a2c}
+.chg .bt{display:flex;gap:8px;margin-top:8px}.chg .bt button{flex:1;min-height:50px;border-radius:14px;font:700 15px "Noto Sans KR";background:var(--ink);color:#fff}.chg .bt button.sub{background:none;border:1px solid var(--line);color:var(--ink)}
+.row2 .vt{color:var(--mute);font-size:13px;white-space:nowrap}.row2 .vt.up{color:#ff5a2c;font-weight:700}
+.setl .row2+.row2{border-top:1px solid var(--line)}
 </style>
 <div class="attm" id="attm"><div class="in" id="attw"></div></div>
+<div class="chg" id="chg"><div class="in" id="chgw"></div></div>
 <section class="shop"><h2>마을 꾸미기</h2><div class="items" id="items"></div>
 <h2 style="margin-top:18px">마을 주크박스 <small id="jnow"></small></h2><div class="jb" id="jb"></div>
 </section></section>
@@ -218,6 +229,8 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
   <label class="sw"><span><b>배경음악</b><small>건물마다 다른 노래</small></span><input type="checkbox" id="optBgm"><i></i></label>
   <label class="sw"><span><b>효과음</b><small>맞히면 노래에 맞춰 울리는 소리</small></span><input type="checkbox" id="optSfx"><i></i></label>
   <label class="sw"><span><b>진동</b><small>누를 때 짧게</small></span><input type="checkbox" id="optVib"><i></i></label>
+  <button class="row2" id="optLog"><span><b>업데이트 내역</b><small id="verS">현재 버전 확인 중…</small></span><span class="vt" id="verT">›</span></button>
+  <button class="row2" id="optUp"><span><b>업데이트 확인</b><small id="upS">새 버전이 있는지 지금 확인해요</small></span><span aria-hidden="true">›</span></button>
   <button class="row2" id="optTut"><span><b>게임 안내 다시 보기</b><small>처음 들어갈 때 나오는 설명 카드</small></span><span aria-hidden="true">›</span></button>
  </div>
  <p class="note">시제품: 광고 버튼은 광고 없이 바로 작동해요. 기록은 이 기기에만 저장돼요. <span id="ver"></span></p>
@@ -446,9 +459,38 @@ render();setTimeout(attCheck,600);
   if(Date.now()-t0<15000&&!cur){toast('새 버전을 받았어요!','잠깐만요, 바로 적용할게요');setTimeout(()=>U.set({id:b.id}),1500)}
   else{await U.next({id:b.id});toast('새 버전을 받았어요','앱을 다시 켜면 적용돼요')}
  }catch(e){}})();
-fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(v=>{$('ver').textContent='· '+v.version}).catch(()=>{});
+// ---- 버전 · 업데이트 내역 ----
+// 업데이트할 때마다 맨 위에 한 줄씩 추가해요
+const CHANGELOG=[{"date": "12월 18일", "title": "떡방아 박자 정밀 보정 · 네온 무대", "items": ["모든 곡의 떡이 소리보다 0.04~0.05초 일찍 오던 문제를 고쳤어요", "떡이 가락 대신 북·장구 박자에 놓여요 (구간마다 같은 리듬 반복)", "노래가 신날수록 네온 무대로 변해요: 네온 격자 바닥, 이퀄라이저, 레이저", "구간이 바뀌면 네온 스캔선이 화면을 훑고 지나가요", "떡을 맞히면 네온 링이 퍼져요", "출석 선물 창이 안 보이던 문제 수정"]}, {"date": "12월 18일", "title": "떡방아 리듬 대개편", "items": ["누르는 소리가 노래 음계에 맞춰 울려요", "판정 소리가 노래 박자에 딱 맞게 나요", "조금 빨라요 · 조금 느려요 안내가 떠요", "노래 중간에 장면이 바뀌어요: 노을, 꽃잎 날리는 한낮, 불꽃 축제", "50콤보부터 피버! 점수 2배", "설정에 업데이트 내역 · 버전 보기 추가"]}, {"date": "12월 17일", "title": "새 디자인", "items": ["누구나 보기 편한 깔끔한 디자인으로 바뀌었어요", "새 앱 아이콘", "마을 테마곡과 주크박스", "맞히면 노래에 맞춰 울리는 효과음, 보상 효과음", "효과음 · 진동 따로 켜고 끄기"]}, {"date": "첫 출시", "title": "심심풀이 마을", "items": ["게임 5종: 경찰서 사건 파일, 숫자 연금술, 기억 사진관, 물레방아 수로, 떡방아 리듬", "출석 도장, 마을 꾸미기 상점, 기록", "앱을 다시 켜면 새 버전으로 자동 업데이트"]}];
+let MYVER='',LOG=[];
+const verFmt=v=>{const m=/^v(\d+)-(\d\d)(\d\d)$/.exec(v||'');return m?`${m[1]}번째 업데이트 · ${+m[2]}월 ${+m[3]}일`:(v||'미리보기')};
+async function appBuild(){try{const A=window.Capacitor?.Plugins?.App;if(A){const i=await A.getInfo();return 'APK '+i.version+(i.build?` (${i.build})`:'')}}catch(e){}return ''}
+function showLog(isNew){const w=$('chgw');w.innerHTML='';const h=document.createElement('h3');h.textContent=isNew?'새로 바뀌었어요!':'업데이트 내역';w.append(h);
+ const cv=document.createElement('div');cv.className='cv';cv.textContent='현재 '+(MYVER||'미리보기')+' · '+verFmt(MYVER);w.append(cv);appBuild().then(b=>{if(b)cv.textContent+=' · '+b});
+ LOG.forEach((e,i)=>{const d=document.createElement('div');d.className='ent'+(i===0?' new':'');const t=document.createElement('time');t.textContent=e.date||'';const b=document.createElement('b');b.textContent=e.title;const ul=document.createElement('ul');(e.items||[]).forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.append(li)});d.append(t,b,ul);w.append(d)});
+ const bt=document.createElement('div');bt.className='bt';const ok=document.createElement('button');ok.textContent='확인';ok.onclick=()=>$('chg').classList.remove('on');bt.append(ok);w.append(bt);
+ $('chg').classList.add('on');if(isNew)window.BV?.jingle?.('stamp')}
+document.body.append($('attm'),$('chg'));$('chg').onclick=e=>{if(e.target.id==='chg')$('chg').classList.remove('on')};
+$('optLog').onclick=()=>showLog(false);
+async function checkUpd(manual){const C=window.Capacitor,U=C?.Plugins?.CapacitorUpdater,native=U&&C.isNativePlatform&&C.isNativePlatform();
+ const s=$('upS');if(manual)s.textContent='확인하는 중…';
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
+  const rem=await fetch('https://raw.githubusercontent.com/tony410234-rgb/simsim-village/main/version.json?t='+Date.now(),{cache:'no-store',signal:ctl.signal}).then(r=>r.json());
+  if(!rem.version||rem.version===MYVER){if(manual){s.textContent='최신 버전이에요 ('+(MYVER||rem.version)+')';toast('최신 버전이에요',verFmt(MYVER||rem.version))}return}
+  $('verT').textContent='새 버전';$('verT').classList.add('up');
+  if(!native){if(manual)s.textContent='새 버전 '+rem.version+'이 있어요 (앱에서 자동 적용)';return}
+  if(!manual)return;
+  s.textContent='새 버전 받는 중…';const b=await U.download({url:rem.url,version:rem.version});
+  s.textContent='적용하는 중…';toast('새 버전을 받았어요!','잠깐만요, 바로 적용할게요');setTimeout(()=>U.set({id:b.id}),1200)
+ }catch(e){if(manual)s.textContent='인터넷 연결을 확인해 주세요'}}
+$('optUp').onclick=()=>checkUpd(true);
+Promise.all([fetch('version.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({})),Promise.resolve(CHANGELOG)]).then(([v,l])=>{
+ MYVER=v.version||'';LOG=Array.isArray(l)?l:[];$('ver').textContent=MYVER?'· '+MYVER:'';$('verS').textContent='현재 '+(MYVER?MYVER+' · '+verFmt(MYVER):'미리보기 버전');
+ // 업데이트 후 처음 켰으면 바뀐 점을 한 번 보여줘요
+ const seen=store.get('bv_seenver',null);if(MYVER&&seen&&seen!==MYVER&&LOG.length){const tryShow=n=>{if(cur||$('attm').classList.contains('on')){if(n<90)setTimeout(()=>tryShow(n+1),2000);return}showLog(true)};setTimeout(()=>tryShow(0),2500)}
+ if(MYVER)store.set('bv_seenver',MYVER);setTimeout(()=>checkUpd(false),4000)});
 // 안드로이드 앱: 뒤로 가기 버튼 — 게임 중이면 마을로, 마을이면 앱 종료
-try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{if($('attm').classList.contains('on'))$('attm').classList.remove('on');else if(cur)close();else A.exitApp()})}catch(e){}
+try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{if($('chg').classList.contains('on'))$('chg').classList.remove('on');else if($('attm').classList.contains('on'))$('attm').classList.remove('on');else if(cur)close();else A.exitApp()})}catch(e){}
 }
 </script>
 <script src="common.js" data-game="hub"></script>
